@@ -1204,9 +1204,16 @@
             <svg width="15" height="15" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
             <span>تصدير كشف اليوم / الفترة PDF</span>
           </button>
+          <button type="button" id="exportProfitsWithSharesPdfBtn" class="bg-purple-600 hover:bg-purple-700 text-white font-bold text-xs px-3.5 py-2 rounded-xl shadow-sm transition flex items-center gap-1.5">
+            <svg width="15" height="15" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+            <span>تقرير اليوم مع حصتي والأطراف PDF</span>
+          </button>
           <button type="button" id="exportMyPersonalProfitsPdfBtn" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs px-3.5 py-2 rounded-xl shadow-sm transition flex items-center gap-1.5">
             <svg width="15" height="15" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
             <span>تصدير PDF لأرباحي الخاصة</span>
+          </button>
+          <button type="button" id="lockDayAndSendTelegramBtn" class="bg-sky-600 hover:bg-sky-700 text-white font-extrabold text-xs px-3.5 py-2 rounded-xl shadow-sm transition flex items-center gap-1.5">
+            <span>✈️ قفل حساب اليوم وإرساله للتلكرام</span>
           </button>
         </div>
       </div>
@@ -1296,44 +1303,95 @@
           </div>
         </div>
 
-        <!-- إدخال يدوي للمبلغ أو النسبة -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 items-end">
+        <!-- أزرار توزيع سريع بين الأطراف الثلاثة -->
+        <div class="bg-indigo-50/60 border border-indigo-100 rounded-xl p-3 space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="text-xs font-extrabold text-indigo-950">تقسيم سريع بينك وبين الأطراف (يمكنك تعديل أسمائهم من الإعدادات):</span>
+            <button type="button" id="jumpToPartnersSettingsBtn" class="text-[11px] font-bold text-indigo-600 hover:underline">⚙️ تعديل أسماء الأطراف</button>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <button type="button" data-multi-split="equal3" class="py-2 px-3 rounded-xl border border-indigo-200 bg-white hover:bg-indigo-100 font-bold text-xs text-indigo-900 transition">
+              ⚖️ بالتساوي للأطراف الثلاثة (1/3 لكل طرف)
+            </button>
+            <button type="button" data-multi-split="50_25_25" class="py-2 px-3 rounded-xl border border-indigo-200 bg-white hover:bg-indigo-100 font-bold text-xs text-indigo-900 transition">
+              ⭐ 50% لي + 25% للثاني + 25% للثالث
+            </button>
+            <button type="button" data-multi-split="50_50_0" class="py-2 px-3 rounded-xl border border-indigo-200 bg-white hover:bg-indigo-100 font-bold text-xs text-indigo-900 transition">
+              🤝 مناصفة (50% لي + 50% للطرف الثاني)
+            </button>
+          </div>
+        </div>
+
+        <!-- إدخال يدوي أو تلقائي لحصتي وحصة الطرف الثاني وحصة الطرف الثالث -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
           <div>
-            <label for="myShareAmountInput" class="block text-xs sm:text-sm font-bold text-slate-800 mb-1">شكد حصتي من الربح؟ (كتابة المبلغ مباشرة أو تعديله)</label>
+            <label for="myShareAmountInput" class="block text-xs sm:text-sm font-bold text-emerald-800 mb-1">
+              1. شكد حصتي؟ (<span id="partner1LabelName">أيمن</span>)
+            </label>
             <div class="relative">
-              <input type="number" id="myShareAmountInput" step="any" placeholder="0" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 pl-12 font-extrabold text-slate-900 focus:bg-white focus:border-indigo-600 outline-none" />
+              <input type="number" id="myShareAmountInput" step="any" placeholder="0" class="w-full rounded-xl border-2 border-emerald-300 bg-emerald-50/40 px-3 py-2 pl-12 font-extrabold text-slate-900 focus:bg-white focus:border-emerald-600 outline-none" />
               <span class="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400">د.ع</span>
             </div>
           </div>
 
           <div>
-            <button type="button" id="saveDayShareBtn" class="w-full bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white font-extrabold py-2.5 px-4 rounded-xl shadow-md shadow-emerald-500/20 transition flex items-center justify-center gap-2 text-xs sm:text-sm">
-              <svg width="18" height="18" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path></svg>
-              <span id="saveDayShareBtnText">اعتماد وحفظ حصتي (تُضاف إلى جيبي)</span>
-            </button>
+            <label for="partner2ShareAmountInput" class="block text-xs sm:text-sm font-bold text-slate-800 mb-1">
+              2. حصة <span id="partner2LabelName">الطرف الثاني</span>:
+            </label>
+            <div class="relative">
+              <input type="number" id="partner2ShareAmountInput" step="any" placeholder="0" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 pl-12 font-extrabold text-slate-900 focus:bg-white focus:border-indigo-600 outline-none" />
+              <span class="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400">د.ع</span>
+            </div>
+          </div>
+
+          <div id="partner3InputBox">
+            <label for="partner3ShareAmountInput" class="block text-xs sm:text-sm font-bold text-indigo-800 mb-1">
+              3. حصة <span id="partner3LabelName">الطرف الثالث</span>:
+            </label>
+            <div class="relative">
+              <input type="number" id="partner3ShareAmountInput" step="any" placeholder="0" class="w-full rounded-xl border border-indigo-300 bg-indigo-50/40 px-3 py-2 pl-12 font-extrabold text-slate-900 focus:bg-white focus:border-indigo-600 outline-none" />
+              <span class="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400">د.ع</span>
+            </div>
           </div>
         </div>
 
-        <!-- النتيجة النهائية: ربحي الخاص + الربح الباقي (لصاحب المحل) -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-3 border-t border-slate-100">
-          <!-- ربحي الخاص -->
+        <div>
+          <button type="button" id="saveDayShareBtn" class="w-full bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white font-extrabold py-3 px-4 rounded-xl shadow-md shadow-emerald-500/20 transition flex items-center justify-center gap-2 text-xs sm:text-sm">
+            <svg width="18" height="18" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path></svg>
+            <span id="saveDayShareBtnText">اعتماد وحفظ حصتي (تُضاف إلى جيبي)</span>
+          </button>
+        </div>
+
+        <!-- النتيجة النهائية: ربحي الخاص + حصة الطرف الثاني + حصة الطرف الثالث -->
+        <div id="partnersResultCardsGrid" class="grid grid-cols-1 sm:grid-cols-3 gap-3.5 pt-3 border-t border-slate-100">
+          <!-- 1. ربحي الخاص -->
           <div class="rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white p-4 shadow-md">
             <div class="flex items-center justify-between">
-              <span class="text-xs sm:text-sm font-bold text-emerald-50">ربحي الخاص</span>
+              <span id="cardTitlePartner1" class="text-xs sm:text-sm font-bold text-emerald-50">ربحي الخاص (أيمن)</span>
               <span class="text-[11px] bg-white/20 px-2 py-0.5 rounded-full font-bold">يتحول إلى جيبي</span>
             </div>
             <div id="finalMyProfitDisplay" class="money-blur-target text-xl sm:text-2xl font-extrabold mt-1.5">0 د.ع</div>
             <p class="text-[11px] text-emerald-100 mt-0.5">حصتك الصافية من صافي الربح</p>
           </div>
 
-          <!-- الربح الباقي (لصاحب المحل) -->
+          <!-- 2. حصة الطرف الثاني -->
           <div class="rounded-2xl bg-gradient-to-br from-slate-800 to-slate-900 text-white p-4 shadow-md">
             <div class="flex items-center justify-between">
-              <span class="text-xs sm:text-sm font-bold text-slate-200">الربح الباقي (لصاحب المحل)</span>
-              <span class="text-[11px] bg-white/15 px-2 py-0.5 rounded-full font-semibold">حصة المحل</span>
+              <span id="cardTitlePartner2" class="text-xs sm:text-sm font-bold text-slate-200">حصة الطرف الثاني</span>
+              <span class="text-[11px] bg-white/15 px-2 py-0.5 rounded-full font-semibold">الطرف 2</span>
             </div>
             <div id="finalOwnerProfitDisplay" class="money-blur-target text-xl sm:text-2xl font-extrabold mt-1.5">0 د.ع</div>
-            <p class="text-[11px] text-slate-300 mt-0.5">المتبقي من صافي الربح بعد خصم حصتك</p>
+            <p class="text-[11px] text-slate-300 mt-0.5">حصة الطرف الثاني من الصافي</p>
+          </div>
+
+          <!-- 3. حصة الطرف الثالث -->
+          <div id="cardBoxPartner3" class="rounded-2xl bg-gradient-to-br from-indigo-600 to-purple-700 text-white p-4 shadow-md">
+            <div class="flex items-center justify-between">
+              <span id="cardTitlePartner3" class="text-xs sm:text-sm font-bold text-indigo-100">حصة الطرف الثالث</span>
+              <span class="text-[11px] bg-white/20 px-2 py-0.5 rounded-full font-semibold">الطرف 3</span>
+            </div>
+            <div id="finalPartner3ProfitDisplay" class="money-blur-target text-xl sm:text-2xl font-extrabold mt-1.5">0 د.ع</div>
+            <p class="text-[11px] text-indigo-100 mt-0.5">حصة الطرف الثالث من الصافي</p>
           </div>
         </div>
       </div>
@@ -1803,6 +1861,142 @@
       </div>
 
       <!-- ==================================================== -->
+      <!-- 3. إعدادات أطراف تقسيم الربح الصافي (الشركاء الثلاثة)   -->
+      <!-- ==================================================== -->
+      <div id="partnersSettingsCard" class="bg-white rounded-2xl shadow-sm border-2 border-purple-200/90 p-4 sm:p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-slate-100">
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="text-base">🤝</span>
+              <h2 class="text-sm sm:text-base font-extrabold text-slate-900">إعدادات أطراف تقسيم الربح الصافي (أنت + الطرف الثاني + الطرف الثالث)</h2>
+            </div>
+            <p class="text-xs text-slate-500 mt-0.5">حدد أسماء الأطراف المشتركين في تقسيم صافي الربح ليظهروا في قسم الأرباح وفي تقارير التلكرام والـ PDF</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="text-xs font-bold text-slate-700">تفعيل الطرف الثالث:</span>
+            <button type="button" id="toggleEnablePartner3Btn" class="vip-switch on" aria-label="تفعيل الطرف الثالث">
+              <span class="vip-switch-dot"></span>
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+          <div>
+            <label for="partner1NameInput" class="block text-xs font-bold text-emerald-800 mb-1">اسم الطرف الأول (أنت - يتحول لجيبي)</label>
+            <input type="text" id="partner1NameInput" placeholder="أيمن" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-sm font-bold text-slate-900 focus:bg-white focus:border-indigo-600 outline-none" />
+          </div>
+          <div>
+            <label for="partner2NameInput" class="block text-xs font-bold text-slate-800 mb-1">اسم الطرف الثاني</label>
+            <input type="text" id="partner2NameInput" placeholder="مثال: الشريك الأول / صاحب المحل" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-sm font-bold text-slate-900 focus:bg-white focus:border-indigo-600 outline-none" />
+          </div>
+          <div>
+            <label for="partner3NameInput" class="block text-xs font-bold text-indigo-800 mb-1">اسم الطرف الثالث</label>
+            <input type="text" id="partner3NameInput" placeholder="مثال: الشريك الثالث" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-sm font-bold text-slate-900 focus:bg-white focus:border-indigo-600 outline-none" />
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+          <p class="text-[11px] text-slate-500">ملاحظة: حصتك أنت (الطرف الأول) فقط هي التي تضاف تلقائياً إلى رصيد (جيبي)، بينما تُحفظ حصص الطرف الثاني والثالث في السجل والتقارير.</p>
+          <button type="button" id="savePartnersNamesBtn" class="bg-purple-600 hover:bg-purple-700 text-white font-extrabold text-xs sm:text-sm px-5 py-2.5 rounded-xl shadow-sm transition">
+            حفظ أسماء وإعدادات الأطراف ✓
+          </button>
+        </div>
+      </div>
+
+      <!-- ==================================================== -->
+      <!-- 4. ربط الموقع ببوت التلكرام التلقائي (11:30م و 11:59م) -->
+      <!-- ==================================================== -->
+      <div id="telegramSettingsCard" class="bg-white rounded-2xl shadow-sm border-2 border-sky-300 p-4 sm:p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100">
+          <div class="flex items-center gap-2.5">
+            <div class="w-10 h-10 rounded-xl bg-sky-100 text-sky-600 flex items-center justify-center text-lg font-extrabold shrink-0">
+              ✈️
+            </div>
+            <div>
+              <h2 class="text-sm sm:text-base font-extrabold text-slate-900">ربط الموقع ببوت التلكرام التلقائي (التقارير اليومية والتنبيهات)</h2>
+              <p class="text-xs text-slate-500">إرسال تنبيه تقسيم الحصة الساعة 11:30 مساءً، وإرسال ملف التقرير الكامل مع حصتك والنسخة الاحتياطية الساعة 11:59 مساءً</p>
+            </div>
+          </div>
+          <span id="telegramConnectionStatusBadge" class="text-xs font-extrabold px-3 py-1 rounded-full bg-slate-100 text-slate-600">
+            غير مربوط حالياً
+          </span>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+          <div>
+            <label for="telegramBotTokenInput" class="block text-xs sm:text-sm font-bold text-slate-800 mb-1">
+              توكن البوت (Bot Token من BotFather) <span class="text-rose-500">*</span>
+            </label>
+            <input type="text" id="telegramBotTokenInput" dir="ltr" placeholder="1234567890:AAHdqTcvCH1vGWJxfSeofSAs0K5PALDsaw" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-xs sm:text-sm font-bold text-slate-900 focus:bg-white focus:border-sky-600 outline-none" />
+          </div>
+
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <label for="telegramChatIdInput" class="block text-xs sm:text-sm font-bold text-slate-800">
+                أيدي الحساب / المحادثة (Chat ID) <span class="text-rose-500">*</span>
+              </label>
+              <button type="button" id="detectTelegramChatIdBtn" class="text-[11px] font-extrabold text-sky-700 bg-sky-50 hover:bg-sky-100 border border-sky-200 px-2 py-0.5 rounded-lg transition">
+                🔍 جلب الأيدي تلقائياً من البوت
+              </button>
+            </div>
+            <input type="text" id="telegramChatIdInput" dir="ltr" placeholder="مثال: 987654321" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-xs sm:text-sm font-bold text-slate-900 focus:bg-white focus:border-sky-600 outline-none" />
+          </div>
+        </div>
+
+        <!-- خيارات الجدولة التلقائية لبوت التلكرام -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3 bg-sky-50/50 border border-sky-200/80 rounded-xl p-3.5">
+          <div class="flex items-center justify-between gap-2 bg-white p-2.5 rounded-xl border border-slate-200">
+            <div>
+              <span class="block text-xs font-extrabold text-slate-900">⏰ تنبيه الساعة 11:30 مساءً</span>
+              <span class="block text-[11px] text-slate-500">تذكير بتقسيم الحصة إذا لم تُعتمد بعد</span>
+            </div>
+            <button type="button" id="toggleTgRemind1130Btn" class="vip-switch on" aria-label="تفعيل تنبيه 11:30 مساءً">
+              <span class="vip-switch-dot"></span>
+            </button>
+          </div>
+
+          <div class="flex items-center justify-between gap-2 bg-white p-2.5 rounded-xl border border-slate-200">
+            <div>
+              <span class="block text-xs font-extrabold text-slate-900">📄 تقرير الساعة 11:59 مساءً</span>
+              <span class="block text-[11px] text-slate-500">إرسال ملف تفاصيل اليوم مع الحصص تلقائياً</span>
+            </div>
+            <button type="button" id="toggleTgReport1159Btn" class="vip-switch on" aria-label="تفعيل تقرير 11:59 مساءً">
+              <span class="vip-switch-dot"></span>
+            </button>
+          </div>
+
+          <div class="flex items-center justify-between gap-2 bg-white p-2.5 rounded-xl border border-slate-200">
+            <div>
+              <span class="block text-xs font-extrabold text-slate-900">💾 إرفاق نسخة احتياطية JSON</span>
+              <span class="block text-[11px] text-slate-500">إرسال ملف النسخة الاحتياطية مع التقرير</span>
+            </div>
+            <button type="button" id="toggleTgBackupJsonBtn" class="vip-switch on" aria-label="إرفاق نسخة احتياطية JSON">
+              <span class="vip-switch-dot"></span>
+            </button>
+          </div>
+        </div>
+
+        <!-- أزرار الحفظ وفحص الربط والإرسال الفوري -->
+        <div class="flex flex-wrap items-center gap-2.5 pt-1">
+          <button type="button" id="saveAndTestTelegramBtn" class="flex-1 sm:flex-none bg-sky-600 hover:bg-sky-700 text-white font-extrabold py-2.5 px-5 rounded-xl shadow-md shadow-sky-500/20 transition flex items-center justify-center gap-2 text-xs sm:text-sm">
+            <span>🔗 حفظ الإعدادات وفحص الربط (إرسال إشعار تأكيد للبوت)</span>
+          </button>
+
+          <button type="button" id="sendTelegramReportNowSettingsBtn" class="flex-1 sm:flex-none bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold py-2.5 px-4 rounded-xl shadow-sm transition flex items-center justify-center gap-1.5 text-xs sm:text-sm">
+            <span>🚀 إرسال تقرير اليوم للتلكرام الآن</span>
+          </button>
+
+          <button type="button" id="sendTestReminder1130Btn" class="bg-amber-50 hover:bg-amber-100 border border-amber-300 text-amber-900 font-bold py-2.5 px-3.5 rounded-xl transition text-xs">
+            🔔 تجربة إشعار الـ 11:30 م
+          </button>
+        </div>
+
+        <p id="telegramLastActionStatus" class="text-[11px] text-slate-500 font-semibold">
+          💡 ملاحظة: إذا كان المتصفح مفتوحاً الساعة 11:30 م و 11:59 م سيرسل في نفس اللحظة، وإذا كان مغلقاً بالليل سيقوم النظام بالإرسال التعويضي التلقائي فور فتحك للموقع.
+        </p>
+      </div>
+
+      <!-- ==================================================== -->
       <!-- خيار "معلومات عن الموقع" (شرح كامل ومفصل عن النظام)    -->
       <!-- ==================================================== -->
       <div class="bg-white rounded-2xl shadow-sm border-2 border-indigo-200/90 p-4 sm:p-5 space-y-4">
@@ -2076,6 +2270,26 @@
         ledBorderCustomColor: '#00f2fe'
       };
 
+      const defaultPartners = {
+        enableParty3: true,
+        partner1Name: 'أيمن',
+        partner2Name: 'الطرف الثاني',
+        partner3Name: 'الطرف الثالث'
+      };
+
+      const defaultTelegram = {
+        enabled: false,
+        botToken: '',
+        chatId: '',
+        autoRemind1130: true,
+        autoReport1159: true,
+        autoBackupJson: true,
+        lastRemindDate: '',
+        lastReportDate: '',
+        lastCatchupDate: '',
+        lastStatusText: ''
+      };
+
       const defaultState = {
         theme: 'light',
         appearance: JSON.parse(JSON.stringify(defaultAppearance)),
@@ -2083,6 +2297,8 @@
           name: 'أيمن',
           avatar: ''
         },
+        partners: JSON.parse(JSON.stringify(defaultPartners)),
+        telegram: JSON.parse(JSON.stringify(defaultTelegram)),
         wholesalers: [
           { id: 'w_default_1', name: 'مركز الجملة الرئيسي', phone: '', createdAt: getTodayISO() }
         ],
@@ -2214,6 +2430,16 @@
             ...(merged.appearance && typeof merged.appearance === 'object' ? merged.appearance : {})
           },
           profile: merged.profile || base.profile || { name: 'أيمن', avatar: '' },
+          partners: {
+            ...defaultPartners,
+            ...(base.partners || {}),
+            ...(merged.partners && typeof merged.partners === 'object' ? merged.partners : {})
+          },
+          telegram: {
+            ...defaultTelegram,
+            ...(base.telegram || {}),
+            ...(merged.telegram && typeof merged.telegram === 'object' ? merged.telegram : {})
+          },
           wholesalers: Array.isArray(merged.wholesalers) && merged.wholesalers.length > 0
             ? merged.wholesalers
             : (Array.isArray(base.wholesalers) && base.wholesalers.length > 0 ? base.wholesalers : defaultState.wholesalers),
@@ -2336,12 +2562,39 @@
         return devicesNet - shopExp;
       }
 
+      function getPartnersConfig() {
+        const p = state.partners || defaultPartners;
+        const p1 = (p.partner1Name && p.partner1Name.trim()) || (state.profile && state.profile.name) || 'أيمن';
+        const p2 = (p.partner2Name && p.partner2Name.trim()) || 'الطرف الثاني';
+        const p3 = (p.partner3Name && p.partner3Name.trim()) || 'الطرف الثالث';
+        return {
+          enableParty3: p.enableParty3 !== false,
+          partner1Name: p1,
+          partner2Name: p2,
+          partner3Name: p3
+        };
+      }
+
       function syncDailyShareForDate(dateStr) {
         const entry = state.dailyShares[dateStr];
         if (!entry) return;
+        const dayNet = getDayNetProfitAfterShopExpenses(dateStr);
         if (typeof entry.ratio === 'number' && !isNaN(entry.ratio)) {
-          const dayNet = getDayNetProfitAfterShopExpenses(dateStr);
           entry.myShare = Math.round(dayNet * entry.ratio);
+          const rem = dayNet - entry.myShare;
+          if (typeof entry.partner2Ratio === 'number' && !isNaN(entry.partner2Ratio)) {
+            entry.partner2Share = Math.round(dayNet * entry.partner2Ratio);
+            entry.partner3Share = dayNet - entry.myShare - entry.partner2Share;
+          } else {
+            const pCfg = getPartnersConfig();
+            if (pCfg.enableParty3) {
+              entry.partner2Share = Math.round(rem / 2);
+              entry.partner3Share = rem - entry.partner2Share;
+            } else {
+              entry.partner2Share = rem;
+              entry.partner3Share = 0;
+            }
+          }
         }
       }
 
@@ -3096,6 +3349,8 @@
           theme: state.theme,
           appearance: state.appearance,
           profile: state.profile,
+          partners: state.partners || defaultPartners,
+          telegram: state.telegram || defaultTelegram,
           wholesalers: state.wholesalers,
           devices: state.devices,
           debtPayments: state.debtPayments,
@@ -3161,6 +3416,580 @@
         ].join('\n');
 
         return new Blob([pdfLines], { type: 'application/pdf' });
+      }
+
+      // ==========================================
+      // FEATURE 2D: FULL REPORT WITH SHARES (FOR TELEGRAM & PDF)
+      // (يتضمن تفاصيل الأجهزة + القطع + مراكز الجملة + حصتي وحصة الطرف الثاني والثالث)
+      // ==========================================
+      function buildReportWithSharesHtml(devicesList, reportTitleLabel, shopExpensesList = [], shareSummaryInfo = null) {
+        const pCfg = getPartnersConfig();
+        const userName = pCfg.partner1Name;
+        const issueDateDMY = getIssueDateDMY();
+
+        let totalRev = 0;
+        let totalParts = 0;
+        let totalDevicesNet = 0;
+        let totalCashParts = 0;
+        let totalDebtParts = 0;
+        const byWholesaler = {};
+
+        devicesList.forEach(d => {
+          const rev = Number(d.repairPrice) || 0;
+          const items = getDevicePartsItems(d);
+          const cost = d.needsParts ? items.reduce((s, it) => s + (Number(it.cost) || 0), 0) : 0;
+          const net = Number(d.netProfit) || 0;
+          totalRev += rev;
+          totalParts += cost;
+          totalDevicesNet += net;
+
+          if (d.needsParts) {
+            items.forEach(it => {
+              const c = Number(it.cost) || 0;
+              if (it.payType === 'debt' && !it.debtSettled) {
+                totalDebtParts += c;
+              } else {
+                totalCashParts += c;
+              }
+              if (it.wholesalerId) {
+                const wObj = state.wholesalers.find(w => w.id === it.wholesalerId);
+                const wName = wObj ? wObj.name : 'مركز جملة';
+                if (!byWholesaler[wName]) {
+                  byWholesaler[wName] = { name: wName, count: 0, cashTotal: 0, debtTotal: 0, items: [] };
+                }
+                byWholesaler[wName].count += 1;
+                if (it.payType === 'debt' && !it.debtSettled) {
+                  byWholesaler[wName].debtTotal += c;
+                } else {
+                  byWholesaler[wName].cashTotal += c;
+                }
+                const payTag = it.payType === 'cash' ? 'نقد' : (it.debtSettled ? 'مسدد' : 'بالدين');
+                byWholesaler[wName].items.push(`${it.partName} ${d.model} (${c.toLocaleString('en-US')} - ${payTag})`);
+              }
+            });
+          }
+        });
+
+        const totalShopExp = shopExpensesList.reduce((sum, ex) => sum + (Number(ex.amount) || 0), 0);
+        const finalShopNet = totalDevicesNet - totalShopExp;
+
+        let p1Share = 0;
+        let p2Share = 0;
+        let p3Share = 0;
+        let isApprovedText = 'معتمد ✓';
+
+        if (shareSummaryInfo) {
+          p1Share = Number(shareSummaryInfo.myShare) || 0;
+          p2Share = Number(shareSummaryInfo.partner2Share) || 0;
+          p3Share = Number(shareSummaryInfo.partner3Share) || 0;
+          isApprovedText = shareSummaryInfo.isApproved ? 'معتمد ومضاف إلى جيبي ✓' : 'معاينة قبل الاعتماد';
+        } else {
+          p1Share = Math.round(finalShopNet * 0.5);
+          const rem = finalShopNet - p1Share;
+          p2Share = pCfg.enableParty3 ? Math.round(rem / 2) : rem;
+          p3Share = pCfg.enableParty3 ? (rem - p2Share) : 0;
+        }
+
+        const deviceRows = devicesList.length === 0
+          ? `<tr><td colspan="9" style="text-align:center;padding:16px;color:#64748b;">لا توجد أجهزة مسجلة في هذه الفترة</td></tr>`
+          : devicesList.map((d, idx) => {
+              const items = getDevicePartsItems(d);
+              const partLabel = d.needsParts
+                ? items.map(it => `${it.partName} (${formatCurrency(it.cost)})`).join(' + ')
+                : 'بدون قطعة';
+              const wNames = d.needsParts
+                ? items.map(it => {
+                    const wObj = state.wholesalers.find(w => w.id === it.wholesalerId);
+                    return wObj ? wObj.name : '—';
+                  }).join(' + ')
+                : '—';
+              const payLabels = d.needsParts
+                ? items.map(it => it.payType === 'cash' ? 'نقد' : (it.debtSettled ? 'دين مسدد' : 'بالدين')).join(' + ')
+                : '—';
+              return `
+                <tr>
+                  <td style="padding:8px;border-bottom:1px solid #e2e8f0;">${idx + 1}</td>
+                  <td style="padding:8px;border-bottom:1px solid #e2e8f0;font-weight:700;">${escapeHtml(d.model)}</td>
+                  <td style="padding:8px;border-bottom:1px solid #e2e8f0;">${escapeHtml(d.fault)}</td>
+                  <td style="padding:8px;border-bottom:1px solid #e2e8f0;">${escapeHtml(partLabel)}</td>
+                  <td style="padding:8px;border-bottom:1px solid #e2e8f0;">${escapeHtml(wNames)}</td>
+                  <td style="padding:8px;border-bottom:1px solid #e2e8f0;">${escapeHtml(payLabels)}</td>
+                  <td style="padding:8px;border-bottom:1px solid #e2e8f0;">${formatCurrency(d.needsParts ? d.partCost : 0)}</td>
+                  <td style="padding:8px;border-bottom:1px solid #e2e8f0;">${formatCurrency(d.repairPrice)}</td>
+                  <td style="padding:8px;border-bottom:1px solid #e2e8f0;font-weight:800;color:#047857;">${formatCurrency(d.netProfit)}</td>
+                </tr>
+              `;
+            }).join('');
+
+        const wholesalersArr = Object.values(byWholesaler);
+        const wholesalerRows = wholesalersArr.length === 0
+          ? `<tr><td colspan="5" style="text-align:center;padding:12px;color:#64748b;">لا توجد مشتريات قطع غيار في هذه الفترة</td></tr>`
+          : wholesalersArr.map(w => `
+              <tr>
+                <td style="padding:8px;border-bottom:1px solid #e2e8f0;font-weight:700;">${escapeHtml(w.name)}</td>
+                <td style="padding:8px;border-bottom:1px solid #e2e8f0;">${w.count} قطعة</td>
+                <td style="padding:8px;border-bottom:1px solid #e2e8f0;font-size:12px;">${escapeHtml(w.items.join(' + '))}</td>
+                <td style="padding:8px;border-bottom:1px solid #e2e8f0;color:#047857;font-weight:700;">${formatCurrency(w.cashTotal)}</td>
+                <td style="padding:8px;border-bottom:1px solid #e2e8f0;color:#be123c;font-weight:700;">${formatCurrency(w.debtTotal)}</td>
+              </tr>
+            `).join('');
+
+        const shopExpSection = shopExpensesList.length > 0
+          ? `
+            <h3 style="color:#1e3a8a;font-size:15px;font-weight:800;margin:16px 0 8px 0;">مصاريف المحل المخصومة من الربح العام</h3>
+            <table style="width:100%;border-collapse:collapse;font-size:13px;text-align:right;margin-bottom:16px;">
+              <thead>
+                <tr style="border-bottom:2px solid #1e3a8a;color:#1e3a8a;">
+                  <th style="padding:8px;">#</th>
+                  <th style="padding:8px;">التفاصيل</th>
+                  <th style="padding:8px;">التاريخ</th>
+                  <th style="padding:8px;">المبلغ المخصوم</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${shopExpensesList.map((ex, i) => `
+                  <tr>
+                    <td style="padding:8px;border-bottom:1px solid #e2e8f0;">${i + 1}</td>
+                    <td style="padding:8px;border-bottom:1px solid #e2e8f0;font-weight:700;">${escapeHtml(ex.title)}</td>
+                    <td style="padding:8px;border-bottom:1px solid #e2e8f0;">${escapeHtml(ex.date)}</td>
+                    <td style="padding:8px;border-bottom:1px solid #e2e8f0;color:#be123c;font-weight:700;">${formatCurrency(ex.amount)}</td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          `
+          : '';
+
+        const innerBody = `
+          <div style="font-family:'Cairo','Tajawal',sans-serif;direction:rtl;color:#0f172a;">
+            <div style="background:linear-gradient(135deg,#1e3a8a 0%,#312e81 100%);color:#ffffff;padding:16px 20px;border-radius:12px;margin-bottom:16px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+                <h2 style="margin:0 0 6px 0;font-size:20px;font-weight:800;">التقرير الشامل للصيانة والأرباح وتقسيم الحصص — ${escapeHtml(reportTitleLabel)}</h2>
+                <span style="background:rgba(255,255,255,0.2);padding:4px 10px;border-radius:8px;font-size:12px;font-weight:700;">تاريخ الإصدار: ${escapeHtml(issueDateDMY)}</span>
+              </div>
+              <p style="margin:0;font-size:13px;color:#e2e8f0;">الفني: ${escapeHtml(userName)} &nbsp;|&nbsp; الأجهزة: ${devicesList.length} &nbsp;|&nbsp; صافي الربح الكلي: ${formatCurrency(finalShopNet)} &nbsp;|&nbsp; حصتي (${escapeHtml(userName)}): ${formatCurrency(p1Share)}</p>
+            </div>
+
+            <h3 style="color:#1e3a8a;font-size:15px;font-weight:800;margin:14px 0 8px 0;">1. جدول الأجهزة المصلحة وتفاصيل الصيانة</h3>
+            <table style="width:100%;border-collapse:collapse;font-size:13px;text-align:right;margin-bottom:16px;">
+              <thead>
+                <tr style="border-bottom:2px solid #1e3a8a;color:#1e3a8a;">
+                  <th style="padding:8px;">#</th>
+                  <th style="padding:8px;">نوع الموبايل</th>
+                  <th style="padding:8px;">العطل</th>
+                  <th style="padding:8px;">القطعة</th>
+                  <th style="padding:8px;">مركز الجملة</th>
+                  <th style="padding:8px;">الدفع</th>
+                  <th style="padding:8px;">سعر القطع</th>
+                  <th style="padding:8px;">سعر التصليح</th>
+                  <th style="padding:8px;">الربح الصافي</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${deviceRows}
+                <tr style="border-top:2px solid #1e3a8a;border-bottom:2px solid #1e3a8a;font-weight:800;color:#1e3a8a;background:#f8fafc;">
+                  <td style="padding:8px;">—</td>
+                  <td style="padding:8px;">المجموع (${devicesList.length} أجهزة)</td>
+                  <td style="padding:8px;">—</td>
+                  <td style="padding:8px;">—</td>
+                  <td style="padding:8px;">—</td>
+                  <td style="padding:8px;">—</td>
+                  <td style="padding:8px;">${formatCurrency(totalParts)}</td>
+                  <td style="padding:8px;">${formatCurrency(totalRev)}</td>
+                  <td style="padding:8px;">${formatCurrency(totalDevicesNet)}</td>
+                </tr>
+              </tbody>
+            </table>
+
+            <h3 style="color:#1e3a8a;font-size:15px;font-weight:800;margin:16px 0 8px 0;">2. ملخص مشتريات قطع الغيار من مراكز الجملة</h3>
+            <table style="width:100%;border-collapse:collapse;font-size:13px;text-align:right;margin-bottom:16px;">
+              <thead>
+                <tr style="border-bottom:2px solid #1e3a8a;color:#1e3a8a;">
+                  <th style="padding:8px;">مركز الجملة</th>
+                  <th style="padding:8px;">عدد القطع</th>
+                  <th style="padding:8px;">تفاصيل القطع والأجهزة</th>
+                  <th style="padding:8px;">المدفوع (نقد/مسدد)</th>
+                  <th style="padding:8px;">الدين المتبقي</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${wholesalerRows}
+              </tbody>
+            </table>
+
+            ${shopExpSection}
+
+            <h3 style="color:#047857;font-size:15px;font-weight:800;margin:16px 0 8px 0;">3. تفاصيل الأرباح والخسائر وتقسيم الحصص بين الأطراف (${escapeHtml(isApprovedText)})</h3>
+            <table style="width:100%;border-collapse:collapse;font-size:13px;text-align:right;margin-bottom:14px;">
+              <thead>
+                <tr style="border-bottom:2px solid #047857;color:#047857;background:#f0fdf4;">
+                  <th style="padding:9px;">البيان / الطرف</th>
+                  <th style="padding:9px;">الصفة</th>
+                  <th style="padding:9px;">المبلغ (د.ع)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td style="padding:8px;border-bottom:1px solid #e2e8f0;font-weight:700;">إجمالي مبالغ التصليح المستلمة</td>
+                  <td style="padding:8px;border-bottom:1px solid #e2e8f0;">الدخل الكلي</td>
+                  <td style="padding:8px;border-bottom:1px solid #e2e8f0;font-weight:700;">${formatCurrency(totalRev)}</td>
+                </tr>
+                <tr>
+                  <td style="padding:8px;border-bottom:1px solid #e2e8f0;font-weight:700;">إجمالي تكلفة قطع الغيار + مصاريف المحل</td>
+                  <td style="padding:8px;border-bottom:1px solid #e2e8f0;">مخصوم من الدخل</td>
+                  <td style="padding:8px;border-bottom:1px solid #e2e8f0;color:#be123c;font-weight:700;">${formatCurrency(totalParts + totalShopExp)}</td>
+                </tr>
+                <tr style="background:#eef2ff;">
+                  <td style="padding:8px;border-bottom:1px solid #c7d2fe;font-weight:800;color:#1e3a8a;">صافي الربح الكلي (القابل للتقسيم)</td>
+                  <td style="padding:8px;border-bottom:1px solid #c7d2fe;font-weight:700;color:#1e3a8a;">الصافي النهائي</td>
+                  <td style="padding:8px;border-bottom:1px solid #c7d2fe;font-weight:800;color:#1e3a8a;">${formatCurrency(finalShopNet)}</td>
+                </tr>
+                <tr style="background:#ecfdf5;">
+                  <td style="padding:9px;border-bottom:1px solid #a7f3d0;font-weight:800;color:#047857;">1. حصتي الخاصة (${escapeHtml(pCfg.partner1Name)})</td>
+                  <td style="padding:9px;border-bottom:1px solid #a7f3d0;color:#047857;font-weight:700;">الطرف الأول (تُضاف إلى جيبي)</td>
+                  <td style="padding:9px;border-bottom:1px solid #a7f3d0;font-weight:800;font-size:15px;color:#047857;">${formatCurrency(p1Share)}</td>
+                </tr>
+                <tr>
+                  <td style="padding:9px;border-bottom:1px solid #e2e8f0;font-weight:800;color:#0f172a;">2. حصة ${escapeHtml(pCfg.partner2Name)}</td>
+                  <td style="padding:9px;border-bottom:1px solid #e2e8f0;color:#475569;font-weight:700;">الطرف الثاني</td>
+                  <td style="padding:9px;border-bottom:1px solid #e2e8f0;font-weight:800;color:#0f172a;">${formatCurrency(p2Share)}</td>
+                </tr>
+                ${(pCfg.enableParty3 || p3Share !== 0) ? `
+                <tr>
+                  <td style="padding:9px;border-bottom:1px solid #e2e8f0;font-weight:800;color:#4338ca;">3. حصة ${escapeHtml(pCfg.partner3Name)}</td>
+                  <td style="padding:9px;border-bottom:1px solid #e2e8f0;color:#4338ca;font-weight:700;">الطرف الثالث</td>
+                  <td style="padding:9px;border-bottom:1px solid #e2e8f0;font-weight:800;color:#4338ca;">${formatCurrency(p3Share)}</td>
+                </tr>
+                ` : ''}
+              </tbody>
+            </table>
+          </div>
+        `;
+
+        return wrapWithDateWatermark(innerBody, issueDateDMY);
+      }
+
+      function openPdfReportWithSharesModal(devicesList, reportTitleLabel, shopExpensesList = [], shareSummaryInfo = null) {
+        const reportHtml = buildReportWithSharesHtml(devicesList, reportTitleLabel, shopExpensesList, shareSummaryInfo);
+        lastGeneratedReportHtml = reportHtml;
+        lastGeneratedReportTitle = `تقرير-شامل-مع-الحصص-${reportTitleLabel}`;
+        document.getElementById('pdfReportContentArea').innerHTML = reportHtml;
+        document.getElementById('pdfReportModal').classList.remove('hidden');
+      }
+
+      // ==========================================
+      // TELEGRAM BOT API ENGINE & AUTO SCHEDULER (11:30 PM & 11:59 PM)
+      // ==========================================
+      function renderTelegramAndPartnersSettingsUI() {
+        const pCfg = getPartnersConfig();
+        setSwitchButtonState('toggleEnablePartner3Btn', pCfg.enableParty3);
+
+        const p1Inp = document.getElementById('partner1NameInput');
+        const p2Inp = document.getElementById('partner2NameInput');
+        const p3Inp = document.getElementById('partner3NameInput');
+        if (p1Inp && document.activeElement !== p1Inp) p1Inp.value = pCfg.partner1Name;
+        if (p2Inp && document.activeElement !== p2Inp) p2Inp.value = pCfg.partner2Name;
+        if (p3Inp && document.activeElement !== p3Inp) p3Inp.value = pCfg.partner3Name;
+
+        // Update labels in Profits section
+        const lbl1 = document.getElementById('partner1LabelName');
+        const lbl2 = document.getElementById('partner2LabelName');
+        const lbl3 = document.getElementById('partner3LabelName');
+        if (lbl1) lbl1.textContent = pCfg.partner1Name;
+        if (lbl2) lbl2.textContent = pCfg.partner2Name;
+        if (lbl3) lbl3.textContent = pCfg.partner3Name;
+
+        const cTitle1 = document.getElementById('cardTitlePartner1');
+        const cTitle2 = document.getElementById('cardTitlePartner2');
+        const cTitle3 = document.getElementById('cardTitlePartner3');
+        if (cTitle1) cTitle1.textContent = `ربحي الخاص (${pCfg.partner1Name})`;
+        if (cTitle2) cTitle2.textContent = `حصة ${pCfg.partner2Name}`;
+        if (cTitle3) cTitle3.textContent = `حصة ${pCfg.partner3Name}`;
+
+        const p3InputBox = document.getElementById('partner3InputBox');
+        const p3CardBox = document.getElementById('cardBoxPartner3');
+        const cardsGrid = document.getElementById('partnersResultCardsGrid');
+        if (p3InputBox) p3InputBox.classList.toggle('hidden', !pCfg.enableParty3);
+        if (p3CardBox) p3CardBox.classList.toggle('hidden', !pCfg.enableParty3);
+        if (cardsGrid) {
+          cardsGrid.className = pCfg.enableParty3
+            ? 'grid grid-cols-1 sm:grid-cols-3 gap-3.5 pt-3 border-t border-slate-100'
+            : 'grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-3 border-t border-slate-100';
+        }
+
+        // Telegram UI sync
+        const tg = state.telegram || defaultTelegram;
+        const tokenInp = document.getElementById('telegramBotTokenInput');
+        const chatInp = document.getElementById('telegramChatIdInput');
+        if (tokenInp && document.activeElement !== tokenInp) tokenInp.value = tg.botToken || '';
+        if (chatInp && document.activeElement !== chatInp) chatInp.value = tg.chatId || '';
+
+        setSwitchButtonState('toggleTgRemind1130Btn', tg.autoRemind1130 !== false);
+        setSwitchButtonState('toggleTgReport1159Btn', tg.autoReport1159 !== false);
+        setSwitchButtonState('toggleTgBackupJsonBtn', tg.autoBackupJson !== false);
+
+        const badge = document.getElementById('telegramConnectionStatusBadge');
+        if (badge) {
+          if (tg.enabled && tg.botToken && tg.chatId) {
+            badge.textContent = 'مربوط وجاهز للإرسال التلقائي ✓';
+            badge.className = 'text-xs font-extrabold px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300';
+          } else {
+            badge.textContent = 'غير مربوط حالياً';
+            badge.className = 'text-xs font-extrabold px-3 py-1 rounded-full bg-slate-100 text-slate-600';
+          }
+        }
+
+        const statusLogEl = document.getElementById('telegramLastActionStatus');
+        if (statusLogEl && tg.lastStatusText) {
+          statusLogEl.textContent = tg.lastStatusText;
+        }
+      }
+
+      async function sendTelegramTextMessage(botToken, chatId, textHtml) {
+        const url = `https://api.telegram.org/bot${botToken.trim()}/sendMessage`;
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            chat_id: chatId.trim(),
+            text: textHtml,
+            parse_mode: 'HTML'
+          })
+        });
+        const data = await res.json();
+        if (!data || !data.ok) {
+          throw new Error((data && data.description) ? data.description : 'Telegram API Error');
+        }
+        return data;
+      }
+
+      async function sendTelegramDocumentBlob(botToken, chatId, blob, fileName, captionHtml) {
+        const url = `https://api.telegram.org/bot${botToken.trim()}/sendDocument`;
+        const formData = new FormData();
+        formData.append('chat_id', chatId.trim());
+        formData.append('document', blob, fileName);
+        if (captionHtml) {
+          formData.append('caption', captionHtml.slice(0, 1000));
+          formData.append('parse_mode', 'HTML');
+        }
+        const res = await fetch(url, {
+          method: 'POST',
+          body: formData
+        });
+        const data = await res.json();
+        if (!data || !data.ok) {
+          throw new Error((data && data.description) ? data.description : 'Telegram Document Upload Error');
+        }
+        return data;
+      }
+
+      async function send1130UnapprovedReminderToTelegram(dateStr, isManualTest = false) {
+        const tg = state.telegram || defaultTelegram;
+        if (!tg.botToken || !tg.chatId) {
+          if (isManualTest) showToast('يرجى إدخال توكن البوت والأيدي أولاً وحفظ الربط', 'error');
+          return false;
+        }
+        const dayDevs = state.devices.filter(d => d.date === dateStr);
+        const dayNet = getDayNetProfitAfterShopExpenses(dateStr);
+        const isApproved = state.dailyShares[dateStr] !== undefined;
+
+        const msg = [
+          `⏰ <b>تنبيه الساعة 11:30 مساءً — تقسيم حصة اليوم (${dateStr})</b>`,
+          ``,
+          `مرحباً <b>${escapeHtml(getPartnersConfig().partner1Name)}</b>،`,
+          isApproved
+            ? `✅ لقد قمت باعتماد حصة اليوم (${dateStr}) بنجاح، وسيتم إرسال ملف التقرير الكامل تلقائياً الساعة 11:59 مساءً.`
+            : `⚠️ لديك اليوم <b>(${dayDevs.length} أجهزة مصلحة)</b> بصافي ربح كلي <b>(${formatCurrency(dayNet)})</b>، ولكنك <b>لم تقم بتقسيم أو اعتماد حصتك من ربح اليوم بعد!</b>`,
+          ``,
+          `📌 يرجى فتح الموقع واعتماد حصتك وحصص الأطراف الآن ليتم إرسال التقرير اليومي الكامل الساعة 11:59 مساءً.`
+        ].join('\n');
+
+        try {
+          await sendTelegramTextMessage(tg.botToken, tg.chatId, msg);
+          state.telegram.lastRemindDate = dateStr;
+          state.telegram.lastStatusText = `✅ آخر إشعار 11:30 م تم إرساله بنجاح ليوم (${dateStr})`;
+          saveState();
+          renderTelegramAndPartnersSettingsUI();
+          if (isManualTest) {
+            playVipSound('cash');
+            showToast('تم إرسال إشعار التذكير (11:30 م) إلى بوت التلكرام بنجاح! ✈️');
+          }
+          return true;
+        } catch (err) {
+          if (isManualTest) {
+            showToast('تعذر الإرسال للبوت: تأكد من صحة التوكن والأيدي ومن إرسال /start للبوت', 'error');
+          }
+          return false;
+        }
+      }
+
+      async function sendDailyReportAndBackupToTelegram(dateStr, triggerLabel = 'تلقائي 11:59 مساءً', showUiFeedback = true) {
+        const tg = state.telegram || defaultTelegram;
+        if (!tg.botToken || !tg.chatId) {
+          if (showUiFeedback) {
+            showToast('يرجى ربط بوت التلكرام (إدخال التوكن والأيدي) من الإعدادات أولاً', 'error');
+            switchTab('tab-settings');
+          }
+          return false;
+        }
+
+        const pCfg = getPartnersConfig();
+        const dayDevs = state.devices.filter(d => d.date === dateStr);
+        const dayShopExps = state.expenses.filter(ex => ex.deductFrom === 'shop' && ex.date === dateStr);
+        const totalRev = dayDevs.reduce((s, d) => s + (Number(d.repairPrice) || 0), 0);
+        const totalParts = dayDevs.reduce((s, d) => s + (d.needsParts ? (Number(d.partCost) || 0) : 0), 0);
+        const totalShopExp = dayShopExps.reduce((s, ex) => s + (Number(ex.amount) || 0), 0);
+        const dayNet = getDayNetProfitAfterShopExpenses(dateStr);
+        const totalAllDebt = getAllWholesalersTotalDebt();
+
+        const savedShare = state.dailyShares[dateStr];
+        let p1Share = 0;
+        let p2Share = 0;
+        let p3Share = 0;
+        let shareStatusLabel = 'غير معتمد بعد (حساب تلقائي)';
+
+        if (savedShare) {
+          p1Share = Number(savedShare.myShare) || 0;
+          const rem = dayNet - p1Share;
+          p2Share = savedShare.partner2Share !== undefined
+            ? Number(savedShare.partner2Share)
+            : (pCfg.enableParty3 ? Math.round(rem / 2) : rem);
+          p3Share = savedShare.partner3Share !== undefined
+            ? Number(savedShare.partner3Share)
+            : (pCfg.enableParty3 ? (rem - p2Share) : 0);
+          shareStatusLabel = 'معتمد ومضاف إلى جيبي ✓';
+        } else {
+          // Use current inputs if viewing single date = dateStr, else default 50% split
+          if (profitFilterMode === 'single' && document.getElementById('profitSingleDate').value === dateStr) {
+            p1Share = Number(document.getElementById('myShareAmountInput').value) || 0;
+            p2Share = Number(document.getElementById('partner2ShareAmountInput').value) || 0;
+            p3Share = pCfg.enableParty3 ? (Number(document.getElementById('partner3ShareAmountInput').value) || 0) : 0;
+          } else {
+            p1Share = Math.round(dayNet * 0.5);
+            const rem = dayNet - p1Share;
+            p2Share = pCfg.enableParty3 ? Math.round(rem / 2) : rem;
+            p3Share = pCfg.enableParty3 ? (rem - p2Share) : 0;
+          }
+        }
+
+        const shareSummaryInfo = {
+          myShare: p1Share,
+          partner2Share: p2Share,
+          partner3Share: p3Share,
+          isApproved: Boolean(savedShare)
+        };
+
+        const reportHtmlBody = buildReportWithSharesHtml(dayDevs, `يوم ${dateStr}`, dayShopExps, shareSummaryInfo);
+        const bkpPayload = buildFullBackupPayloadObject();
+        const tokenComment = `<!-- AYMEN_BKP_V2:${bkpPayload._restoreToken}:END_AYMEN_BKP -->`;
+
+        const standaloneReportDoc = `<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>تقرير صيانة وحصص يوم ${escapeHtml(dateStr)}</title><style>@page{size:A4;margin:14mm;}body{font-family:'Cairo','Tajawal',sans-serif;margin:20px;background:#fff;color:#0f172a;-webkit-print-color-adjust:exact;print-color-adjust:exact;}.report-watermark-wrap{position:relative;overflow:hidden;background:#fff;}.report-watermark-layer{position:absolute;inset:0;pointer-events:none;z-index:0;display:grid;grid-template-columns:repeat(2,1fr);gap:54px 28px;align-content:space-around;justify-items:center;padding:32px 16px;opacity:0.075;}.report-watermark-stamp{transform:rotate(-22deg);font-size:20px;font-weight:800;color:#1e3a8a;white-space:nowrap;border:2px solid #1e3a8a;padding:4px 14px;border-radius:10px;}.report-foreground-content{position:relative;z-index:1;}</style></head><body onload="window.print()">${reportHtmlBody}${tokenComment}</body></html>`;
+
+        const summaryCaption = [
+          `📊 <b>التقرير اليومي الشامل للصيانة والحصص — (${dateStr})</b>`,
+          `🕒 نوع الإرسال: <b>${escapeHtml(triggerLabel)}</b>`,
+          `📅 تاريخ الإصدار: <b>${escapeHtml(getIssueDateDMY(dateStr))}</b>`,
+          ``,
+          `📱 <b>عدد الأجهزة المصلحة:</b> ${dayDevs.length} أجهزة`,
+          `💵 <b>إجمالي مبالغ التصليح:</b> ${formatCurrency(totalRev)}`,
+          `🛠️ <b>تكلفة قطع الغيار:</b> ${formatCurrency(totalParts)}`,
+          totalShopExp > 0 ? `🏪 <b>مصاريف المحل المخصومة:</b> ${formatCurrency(totalShopExp)}` : null,
+          `✨ <b>صافي الربح الكلي لليوم:</b> <b>${formatCurrency(dayNet)}</b>`,
+          ``,
+          `🤝 <b>تفاصيل تقسيم الحصص (${shareStatusLabel}):</b>`,
+          `• <b>حصتي (${escapeHtml(pCfg.partner1Name)}):</b> <b>${formatCurrency(p1Share)}</b>`,
+          `• <b>حصة ${escapeHtml(pCfg.partner2Name)}:</b> <b>${formatCurrency(p2Share)}</b>`,
+          (pCfg.enableParty3 || p3Share !== 0) ? `• <b>حصة ${escapeHtml(pCfg.partner3Name)}:</b> <b>${formatCurrency(p3Share)}</b>` : null,
+          ``,
+          `📌 <b>إجمالي ديون مراكز الجملة المتبقية:</b> ${formatCurrency(totalAllDebt)}`,
+          `👛 <b>الرصيد الكلي الفعلي في جيبي الآن:</b> ${formatCurrency(getPocketTotals().netPocketCash)}`
+        ].filter(Boolean).join('\n');
+
+        try {
+          if (showUiFeedback) showToast('جاري إرسال التقرير والملفات إلى بوت التلكرام... ✈️', 'info');
+
+          // 1. Send Printable Full Report File (opens & prints as PDF on any device + restorable)
+          const reportBlob = new Blob([standaloneReportDoc], { type: 'text/html;charset=utf-8' });
+          await sendTelegramDocumentBlob(
+            tg.botToken,
+            tg.chatId,
+            reportBlob,
+            `تقرير-صيانة-وحصص-${dateStr}.html`,
+            summaryCaption
+          );
+
+          // 2. If autoBackupJson is enabled, also send the full .json backup file
+          if (tg.autoBackupJson !== false) {
+            const jsonStr = JSON.stringify(bkpPayload, null, 2);
+            const jsonBlob = new Blob([jsonStr], { type: 'application/json;charset=utf-8' });
+            await sendTelegramDocumentBlob(
+              tg.botToken,
+              tg.chatId,
+              jsonBlob,
+              `نسخة-احتياطية-كاملة-${dateStr}.json`,
+              `💾 نسخة احتياطية كاملة لبيانات الموقع حتى تاريخ (${getIssueDateDMY(dateStr)}) — جاهزة للاسترجاع في أي وقت.`
+            );
+          }
+
+          state.telegram.lastReportDate = dateStr;
+          state.telegram.lastStatusText = `✅ تم إرسال تقرير يوم (${dateStr}) والنسخة الاحتياطية إلى بوت التلكرام بنجاح!`;
+          saveState();
+          renderTelegramAndPartnersSettingsUI();
+
+          if (showUiFeedback) {
+            playVipSound('cash');
+            launchVipConfetti();
+            showToast(`تم إرسال تقرير يوم (${dateStr}) مع تفاصيل حصتك والأطراف إلى التلكرام بنجاح! ✈️`);
+          }
+          return true;
+        } catch (err) {
+          if (showUiFeedback) {
+            showToast('فشل الإرسال للتلكرام: تأكد من التوكن والأيدي واتصال الإنترنت', 'error');
+          }
+          return false;
+        }
+      }
+
+      // Background Scheduler: Checks 11:30 PM reminder, 11:59 PM daily report, and Smart Catch-Up
+      function runTelegramAutoScheduler() {
+        const tg = state.telegram;
+        if (!tg || !tg.enabled || !tg.botToken || !tg.chatId) return;
+
+        const now = new Date();
+        const hours = now.getHours();
+        const minutes = now.getMinutes();
+        const todayStr = getTodayISO();
+
+        // 1) 11:30 PM Reminder (between 23:30 and 23:58) if today has devices and share is NOT approved yet
+        if (tg.autoRemind1130 !== false && hours === 23 && minutes >= 30 && minutes < 59) {
+          const hasTodayDevices = state.devices.some(d => d.date === todayStr);
+          const isTodayApproved = state.dailyShares[todayStr] !== undefined;
+          if (hasTodayDevices && !isTodayApproved && tg.lastRemindDate !== todayStr) {
+            send1130UnapprovedReminderToTelegram(todayStr, false);
+          }
+        }
+
+        // 2) 11:59 PM Automatic Daily Report & Backup
+        if (tg.autoReport1159 !== false && hours === 23 && minutes === 59) {
+          if (tg.lastReportDate !== todayStr) {
+            sendDailyReportAndBackupToTelegram(todayStr, 'إرسال تلقائي مجدول (11:59 مساءً)', false);
+          }
+        }
+
+        // 3) Smart Catch-Up: If browser was closed at 11:59 PM on the latest past work day, send it automatically on next open
+        if (tg.autoReport1159 !== false) {
+          const pastDates = [...new Set(state.devices.map(d => d.date))]
+            .filter(d => d && d < todayStr)
+            .sort((a, b) => b.localeCompare(a));
+          if (pastDates.length > 0) {
+            const latestPast = pastDates[0];
+            if (tg.lastReportDate !== latestPast && tg.lastCatchupDate !== latestPast) {
+              state.telegram.lastCatchupDate = latestPast;
+              saveState();
+              sendDailyReportAndBackupToTelegram(latestPast, `إرسال تلقائي تعويضي ليوم ${latestPast}`, false);
+            }
+          }
+        }
       }
 
       // ==========================================
@@ -4060,20 +4889,35 @@
         const saveBtnText = document.getElementById('saveDayShareBtnText');
         const shareInput = document.getElementById('myShareAmountInput');
 
+        const pCfg = getPartnersConfig();
+        const p2Input = document.getElementById('partner2ShareAmountInput');
+        const p3Input = document.getElementById('partner3ShareAmountInput');
+
         if (profitFilterMode === 'single') {
-          shareBoxTitle.textContent = `تحديد حصتي من ربح يوم (${singleDate})`;
-          saveBtnText.textContent = `اعتماد وحفظ حصتي ليوم (${singleDate}) في جيبي`;
+          shareBoxTitle.textContent = `تحديد حصتي وحصص الأطراف من ربح يوم (${singleDate})`;
+          saveBtnText.textContent = `اعتماد وحفظ حصتي وحصص الأطراف ليوم (${singleDate}) (تُضاف حصتي إلى جيبي)`;
 
           const existingShare = state.dailyShares[singleDate];
           if (existingShare !== undefined) {
             savedBadge.classList.remove('hidden');
-            if (document.activeElement !== shareInput) {
+            if (document.activeElement !== shareInput && document.activeElement !== p2Input && document.activeElement !== p3Input) {
               shareInput.value = existingShare.myShare;
+              const rem = totalNet - (Number(existingShare.myShare) || 0);
+              p2Input.value = existingShare.partner2Share !== undefined
+                ? existingShare.partner2Share
+                : (pCfg.enableParty3 ? Math.round(rem / 2) : rem);
+              p3Input.value = existingShare.partner3Share !== undefined
+                ? existingShare.partner3Share
+                : (pCfg.enableParty3 ? (rem - Number(p2Input.value)) : 0);
             }
           } else {
             savedBadge.classList.add('hidden');
             if (document.activeElement !== shareInput && shareInput.dataset.lastDate !== singleDate) {
-              shareInput.value = totalNet > 0 ? Math.round(totalNet * 0.5) : 0;
+              const defMy = totalNet > 0 ? Math.round(totalNet * 0.5) : 0;
+              const rem = totalNet - defMy;
+              shareInput.value = defMy;
+              p2Input.value = pCfg.enableParty3 ? Math.round(rem / 2) : rem;
+              p3Input.value = pCfg.enableParty3 ? (rem - Number(p2Input.value)) : 0;
               lastSelectedRatio = 0.5;
             }
           }
@@ -4081,16 +4925,16 @@
         } else {
           const s = document.getElementById('profitStartDate').value || '';
           const e = document.getElementById('profitEndDate').value || '';
-          shareBoxTitle.textContent = `حساب الحصص للفترة (${s} إلى ${e})`;
+          shareBoxTitle.textContent = `حساب وتوزيع الحصص للفترة (${s} إلى ${e})`;
           saveBtnText.textContent = 'تطبيق واعتماد هذه النسبة لأيام الفترة المحددة';
           savedBadge.classList.add('hidden');
         }
 
-        updateShareSplitPreview(totalNet);
+        updateShareSplitPreview(totalNet, 'init');
         renderSavedDailySharesList();
       }
 
-      function updateShareSplitPreview(totalNetOverride) {
+      function updateShareSplitPreview(totalNetOverride, sourceChanged = 'my') {
         let totalNet = totalNetOverride;
         if (totalNet === undefined) {
           const list = getFilteredDevicesForProfits();
@@ -4098,21 +4942,55 @@
           totalNet = devicesNet - getFilteredShopExpensesAmountForProfits();
         }
 
-        const myShare = Number(document.getElementById('myShareAmountInput').value) || 0;
-        const ownerShare = totalNet - myShare;
+        const pCfg = getPartnersConfig();
+        const myInput = document.getElementById('myShareAmountInput');
+        const p2Input = document.getElementById('partner2ShareAmountInput');
+        const p3Input = document.getElementById('partner3ShareAmountInput');
+
+        const myShare = Number(myInput.value) || 0;
+        let p2Share = Number(p2Input.value) || 0;
+        let p3Share = Number(p3Input.value) || 0;
+
+        if (sourceChanged === 'my') {
+          const rem = totalNet - myShare;
+          if (pCfg.enableParty3) {
+            p2Share = Math.round(rem / 2);
+            p3Share = rem - p2Share;
+          } else {
+            p2Share = rem;
+            p3Share = 0;
+          }
+          p2Input.value = p2Share;
+          p3Input.value = p3Share;
+        } else if (sourceChanged === 'p2') {
+          if (pCfg.enableParty3) {
+            p3Share = totalNet - myShare - p2Share;
+            p3Input.value = p3Share;
+          }
+        } else if (sourceChanged === 'init') {
+          if (!pCfg.enableParty3) {
+            p2Share = totalNet - myShare;
+            p3Share = 0;
+            p2Input.value = p2Share;
+            p3Input.value = 0;
+          }
+        }
 
         document.getElementById('finalMyProfitDisplay').textContent = formatCurrency(myShare);
-        document.getElementById('finalOwnerProfitDisplay').textContent = formatCurrency(ownerShare);
+        document.getElementById('finalOwnerProfitDisplay').textContent = formatCurrency(p2Share);
+        const p3Disp = document.getElementById('finalPartner3ProfitDisplay');
+        if (p3Disp) p3Disp.textContent = formatCurrency(p3Share);
       }
 
       function renderSavedDailySharesList() {
         const container = document.getElementById('savedDailySharesList');
         const dates = Object.keys(state.dailyShares).sort((a, b) => b.localeCompare(a));
+        const pCfg = getPartnersConfig();
 
         if (dates.length === 0) {
           container.innerHTML = `
             <div class="text-center py-5 bg-slate-50 rounded-xl border border-dashed border-slate-200 text-slate-400 text-xs">
-              لم تقم باعتماد حصة أي يوم بعد. اختر حصتك من الأعلى واضغط "اعتماد وحفظ حصتي" ليتم ترحيلها إلى قسم جيبي.
+              لم تقم باعتماد حصة أي يوم بعد. اختر حصتك وحصص الأطراف من الأعلى واضغط "اعتماد وحفظ حصتي" ليتم ترحيل حصتك إلى قسم جيبي.
             </div>
           `;
           return;
@@ -4123,22 +5001,37 @@
           const dayNet = getDayNetProfitAfterShopExpenses(dateStr);
           const shopExp = getShopExpensesForDate(dateStr);
           const myShare = Number(entry.myShare) || 0;
-          const ownerShare = dayNet - myShare;
+          const rem = dayNet - myShare;
+          const p2Share = entry.partner2Share !== undefined
+            ? Number(entry.partner2Share)
+            : (pCfg.enableParty3 ? Math.round(rem / 2) : rem);
+          const p3Share = entry.partner3Share !== undefined
+            ? Number(entry.partner3Share)
+            : (pCfg.enableParty3 ? (rem - p2Share) : 0);
+
+          const p2Name = entry.partner2Name || pCfg.partner2Name;
+          const p3Name = entry.partner3Name || pCfg.partner3Name;
 
           return `
             <div class="p-3 rounded-xl border border-slate-200 bg-slate-50/70 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
               <div class="flex flex-wrap items-center gap-2">
                 <span class="font-extrabold text-xs sm:text-sm text-slate-900 bg-white border border-slate-200 px-2.5 py-1 rounded-lg">${escapeHtml(dateStr)}</span>
-                <span class="text-xs text-slate-500 font-semibold">صافي ربح اليوم: <strong class="money-blur-target text-slate-800">${formatCurrency(dayNet)}</strong></span>
+                <span class="text-xs text-slate-500 font-semibold">الصافي الكلي: <strong class="money-blur-target text-slate-800">${formatCurrency(dayNet)}</strong></span>
                 ${shopExp > 0 ? `<span class="text-[11px] bg-amber-100 text-amber-800 px-2 py-0.5 rounded font-bold">مخصوم مصاريف محل: ${formatCurrency(shopExp)}</span>` : ''}
               </div>
-              <div class="flex flex-wrap items-center justify-between sm:justify-end gap-2">
+              <div class="flex flex-wrap items-center justify-between sm:justify-end gap-1.5">
                 <span class="money-blur-target text-xs font-extrabold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-lg">
-                  ربحي الخاص: ${formatCurrency(myShare)}
+                  حصتي (${escapeHtml(pCfg.partner1Name)}): ${formatCurrency(myShare)}
                 </span>
                 <span class="money-blur-target text-xs font-bold text-slate-700 bg-slate-200/70 px-2.5 py-1 rounded-lg">
-                  الباقي للمحل: ${formatCurrency(ownerShare)}
+                  ${escapeHtml(p2Name)}: ${formatCurrency(p2Share)}
                 </span>
+                ${(pCfg.enableParty3 || p3Share !== 0) ? `
+                  <span class="money-blur-target text-xs font-bold text-indigo-700 bg-indigo-50 border border-indigo-200 px-2.5 py-1 rounded-lg">
+                    ${escapeHtml(p3Name)}: ${formatCurrency(p3Share)}
+                  </span>
+                ` : ''}
+                <button type="button" data-send-day-telegram="${escapeHtml(dateStr)}" class="text-xs text-sky-600 hover:underline font-extrabold px-1" title="إرسال تقرير هذا اليوم للتلكرام">✈️ للتلكرام</button>
                 <button type="button" data-edit-daily-share="${escapeHtml(dateStr)}" class="text-xs text-indigo-600 hover:underline font-bold px-1">تعديل</button>
                 <button type="button" data-delete-daily-share="${escapeHtml(dateStr)}" class="text-xs text-rose-600 hover:underline font-bold px-1">إلغاء</button>
               </div>
@@ -4382,6 +5275,7 @@
         applyTheme(state.theme);
         renderProfile();
         applyAppearanceSettings();
+        renderTelegramAndPartnersSettingsUI();
         renderUnapprovedAlerts();
         renderDevicesList();
         renderWholesalersSection();
@@ -5328,35 +6222,110 @@
             const calc = Math.round(totalNet * ratio);
             document.getElementById('myShareAmountInput').value = calc;
             playVipSound('click');
-            updateShareSplitPreview(totalNet);
+            updateShareSplitPreview(totalNet, 'my');
           });
+        });
+
+        // Multi-party Quick Split Buttons (equal3, 50_25_25, 50_50_0)
+        document.querySelectorAll('[data-multi-split]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const mode = btn.getAttribute('data-multi-split');
+            const list = getFilteredDevicesForProfits();
+            const devicesNet = list.reduce((sum, d) => sum + (Number(d.netProfit) || 0), 0);
+            const totalNet = devicesNet - getFilteredShopExpensesAmountForProfits();
+
+            const myInput = document.getElementById('myShareAmountInput');
+            const p2Input = document.getElementById('partner2ShareAmountInput');
+            const p3Input = document.getElementById('partner3ShareAmountInput');
+
+            if (mode === 'equal3') {
+              state.partners = state.partners || JSON.parse(JSON.stringify(defaultPartners));
+              state.partners.enableParty3 = true;
+              const oneThird = Math.round(totalNet / 3);
+              myInput.value = oneThird;
+              p2Input.value = oneThird;
+              p3Input.value = totalNet - oneThird - oneThird;
+              lastSelectedRatio = 1 / 3;
+            } else if (mode === '50_25_25') {
+              state.partners = state.partners || JSON.parse(JSON.stringify(defaultPartners));
+              state.partners.enableParty3 = true;
+              const myHalf = Math.round(totalNet * 0.5);
+              const p2Quarter = Math.round((totalNet - myHalf) / 2);
+              myInput.value = myHalf;
+              p2Input.value = p2Quarter;
+              p3Input.value = totalNet - myHalf - p2Quarter;
+              lastSelectedRatio = 0.5;
+            } else if (mode === '50_50_0') {
+              const myHalf = Math.round(totalNet * 0.5);
+              myInput.value = myHalf;
+              p2Input.value = totalNet - myHalf;
+              p3Input.value = 0;
+              lastSelectedRatio = 0.5;
+            }
+            saveState();
+            renderTelegramAndPartnersSettingsUI();
+            playVipSound('click');
+            updateShareSplitPreview(totalNet, 'custom');
+          });
+        });
+
+        document.getElementById('jumpToPartnersSettingsBtn').addEventListener('click', () => {
+          switchTab('tab-settings');
+          setTimeout(() => {
+            const el = document.getElementById('partnersSettingsCard');
+            if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          }, 120);
         });
 
         document.getElementById('myShareAmountInput').addEventListener('input', () => {
           lastSelectedRatio = null;
-          updateShareSplitPreview();
+          updateShareSplitPreview(undefined, 'my');
+        });
+
+        document.getElementById('partner2ShareAmountInput').addEventListener('input', () => {
+          lastSelectedRatio = null;
+          updateShareSplitPreview(undefined, 'p2');
+        });
+
+        document.getElementById('partner3ShareAmountInput').addEventListener('input', () => {
+          lastSelectedRatio = null;
+          updateShareSplitPreview(undefined, 'p3');
         });
 
         document.getElementById('saveDayShareBtn').addEventListener('click', () => {
+          const pCfg = getPartnersConfig();
           const myShareVal = Number(document.getElementById('myShareAmountInput').value) || 0;
+          const p2ShareVal = Number(document.getElementById('partner2ShareAmountInput').value) || 0;
+          const p3ShareVal = pCfg.enableParty3 ? (Number(document.getElementById('partner3ShareAmountInput').value) || 0) : 0;
 
           if (profitFilterMode === 'single') {
             const dateStr = document.getElementById('profitSingleDate').value || getTodayISO();
+            const dayNet = getDayNetProfitAfterShopExpenses(dateStr);
+            const p2Ratio = dayNet !== 0 ? (p2ShareVal / dayNet) : null;
+            const p3Ratio = dayNet !== 0 ? (p3ShareVal / dayNet) : null;
+
             state.dailyShares[dateStr] = {
               myShare: myShareVal,
+              partner2Share: p2ShareVal,
+              partner3Share: p3ShareVal,
+              partner2Name: pCfg.partner2Name,
+              partner3Name: pCfg.partner3Name,
               ratio: lastSelectedRatio,
+              partner2Ratio: p2Ratio,
+              partner3Ratio: p3Ratio,
               updatedAt: new Date().toISOString()
             };
             saveState();
             renderAll();
             playVipSound('cash');
             launchVipConfetti();
-            showToast(`تم اعتماد حصتك (${formatCurrency(myShareVal)}) ليوم ${dateStr} وإضافتها إلى جيبي!`);
+            showToast(`تم اعتماد حصتك (${formatCurrency(myShareVal)}) وحصص الأطراف ليوم ${dateStr} وإضافتها إلى جيبي!`);
           } else {
             const list = getFilteredDevicesForProfits();
             const devicesNet = list.reduce((sum, d) => sum + (Number(d.netProfit) || 0), 0);
             const totalNet = devicesNet - getFilteredShopExpensesAmountForProfits();
             const ratio = totalNet !== 0 ? (myShareVal / totalNet) : 0;
+            const p2Ratio = totalNet !== 0 ? (p2ShareVal / totalNet) : 0;
             const uniqueDates = [...new Set(list.map(d => d.date))];
             if (uniqueDates.length === 0) {
               showToast('لا توجد أجهزة مسجلة في هذه الفترة لاعتماد ربحها', 'error');
@@ -5364,9 +6333,17 @@
             }
             uniqueDates.forEach(dStr => {
               const dayNet = getDayNetProfitAfterShopExpenses(dStr);
+              const myS = Math.round(dayNet * ratio);
+              const p2S = Math.round(dayNet * p2Ratio);
+              const p3S = pCfg.enableParty3 ? (dayNet - myS - p2S) : 0;
               state.dailyShares[dStr] = {
-                myShare: Math.round(dayNet * ratio),
+                myShare: myS,
+                partner2Share: p2S,
+                partner3Share: p3S,
+                partner2Name: pCfg.partner2Name,
+                partner3Name: pCfg.partner3Name,
                 ratio: ratio,
+                partner2Ratio: p2Ratio,
                 updatedAt: new Date().toISOString()
               };
             });
@@ -5376,6 +6353,63 @@
             launchVipConfetti();
             showToast(`تم اعتماد الحصص لأيام الفترة المحددة وإضافتها إلى جيبي!`);
           }
+        });
+
+        // Preview PDF Report WITH Shares button
+        document.getElementById('exportProfitsWithSharesPdfBtn').addEventListener('click', () => {
+          const pCfg = getPartnersConfig();
+          const list = getFilteredDevicesForProfits();
+          const myS = Number(document.getElementById('myShareAmountInput').value) || 0;
+          const p2S = Number(document.getElementById('partner2ShareAmountInput').value) || 0;
+          const p3S = pCfg.enableParty3 ? (Number(document.getElementById('partner3ShareAmountInput').value) || 0) : 0;
+
+          if (profitFilterMode === 'single') {
+            const dStr = document.getElementById('profitSingleDate').value || getTodayISO();
+            const shopExps = state.expenses.filter(ex => ex.deductFrom === 'shop' && ex.date === dStr);
+            openPdfReportWithSharesModal(list, `يوم ${dStr}`, shopExps, {
+              myShare: myS,
+              partner2Share: p2S,
+              partner3Share: p3S,
+              isApproved: state.dailyShares[dStr] !== undefined
+            });
+          } else {
+            const s = document.getElementById('profitStartDate').value || '0000-00-00';
+            const e = document.getElementById('profitEndDate').value || '9999-12-31';
+            const shopExps = state.expenses.filter(ex => ex.deductFrom === 'shop' && ex.date >= s && ex.date <= e);
+            openPdfReportWithSharesModal(list, `الفترة من ${s} إلى ${e}`, shopExps, {
+              myShare: myS,
+              partner2Share: p2S,
+              partner3Share: p3S,
+              isApproved: true
+            });
+          }
+        });
+
+        // Lock Day Account & Send Immediately to Telegram
+        document.getElementById('lockDayAndSendTelegramBtn').addEventListener('click', async () => {
+          const pCfg = getPartnersConfig();
+          const dateStr = profitFilterMode === 'single'
+            ? (document.getElementById('profitSingleDate').value || getTodayISO())
+            : getTodayISO();
+
+          const myShareVal = Number(document.getElementById('myShareAmountInput').value) || 0;
+          const p2ShareVal = Number(document.getElementById('partner2ShareAmountInput').value) || 0;
+          const p3ShareVal = pCfg.enableParty3 ? (Number(document.getElementById('partner3ShareAmountInput').value) || 0) : 0;
+          const dayNet = getDayNetProfitAfterShopExpenses(dateStr);
+
+          state.dailyShares[dateStr] = {
+            myShare: myShareVal,
+            partner2Share: p2ShareVal,
+            partner3Share: p3ShareVal,
+            partner2Name: pCfg.partner2Name,
+            partner3Name: pCfg.partner3Name,
+            ratio: dayNet !== 0 ? (myShareVal / dayNet) : 0.5,
+            partner2Ratio: dayNet !== 0 ? (p2ShareVal / dayNet) : 0.25,
+            updatedAt: new Date().toISOString()
+          };
+          saveState();
+          renderAll();
+          await sendDailyReportAndBackupToTelegram(dateStr, 'قفل حساب اليوم وإرسال فوري', true);
         });
 
         document.getElementById('savedDailySharesList').addEventListener('click', (e) => {
@@ -5391,6 +6425,13 @@
             renderProfitsSection();
             document.getElementById('myShareAmountInput').focus();
             window.scrollTo({ top: 0, behavior: 'smooth' });
+            return;
+          }
+
+          const sendTgBtn = e.target.closest('[data-send-day-telegram]');
+          if (sendTgBtn) {
+            const dateKey = sendTgBtn.getAttribute('data-send-day-telegram');
+            sendDailyReportAndBackupToTelegram(dateKey, `إرسال تقرير يوم ${dateKey}`, true);
             return;
           }
 
@@ -5646,6 +6687,143 @@
           e.target.value = '';
         });
 
+        // Partners (3-Party Split) Settings Events
+        document.getElementById('toggleEnablePartner3Btn').addEventListener('click', () => {
+          state.partners = state.partners || JSON.parse(JSON.stringify(defaultPartners));
+          state.partners.enableParty3 = !state.partners.enableParty3;
+          saveState();
+          renderAll();
+          playVipSound('click');
+          showToast(state.partners.enableParty3 ? 'تم تفعيل الطرف الثالث في تقسيم الأرباح ✓' : 'تم الاكتفاء بطرفين فقط في تقسيم الأرباح');
+        });
+
+        document.getElementById('savePartnersNamesBtn').addEventListener('click', () => {
+          state.partners = state.partners || JSON.parse(JSON.stringify(defaultPartners));
+          const p1 = document.getElementById('partner1NameInput').value.trim() || 'أيمن';
+          const p2 = document.getElementById('partner2NameInput').value.trim() || 'الطرف الثاني';
+          const p3 = document.getElementById('partner3NameInput').value.trim() || 'الطرف الثالث';
+
+          state.partners.partner1Name = p1;
+          state.partners.partner2Name = p2;
+          state.partners.partner3Name = p3;
+          state.profile.name = p1;
+          saveState();
+          renderAll();
+          playVipSound('cash');
+          showToast(`تم حفظ أسماء الأطراف (${p1} ، ${p2} ، ${p3}) بنجاح ✓`);
+        });
+
+        // Telegram Bot Settings Events
+        document.getElementById('toggleTgRemind1130Btn').addEventListener('click', () => {
+          state.telegram = state.telegram || JSON.parse(JSON.stringify(defaultTelegram));
+          state.telegram.autoRemind1130 = !state.telegram.autoRemind1130;
+          saveState();
+          renderTelegramAndPartnersSettingsUI();
+          playVipSound('click');
+          showToast(state.telegram.autoRemind1130 ? 'تم تفعيل تنبيه الساعة 11:30 مساءً ⏰' : 'تم إيقاف تنبيه الساعة 11:30 مساءً');
+        });
+
+        document.getElementById('toggleTgReport1159Btn').addEventListener('click', () => {
+          state.telegram = state.telegram || JSON.parse(JSON.stringify(defaultTelegram));
+          state.telegram.autoReport1159 = !state.telegram.autoReport1159;
+          saveState();
+          renderTelegramAndPartnersSettingsUI();
+          playVipSound('click');
+          showToast(state.telegram.autoReport1159 ? 'تم تفعيل الإرسال التلقائي للتقرير الساعة 11:59 مساءً 📄' : 'تم إيقاف التقرير التلقائي الساعة 11:59 مساءً');
+        });
+
+        document.getElementById('toggleTgBackupJsonBtn').addEventListener('click', () => {
+          state.telegram = state.telegram || JSON.parse(JSON.stringify(defaultTelegram));
+          state.telegram.autoBackupJson = !state.telegram.autoBackupJson;
+          saveState();
+          renderTelegramAndPartnersSettingsUI();
+          playVipSound('click');
+          showToast(state.telegram.autoBackupJson ? 'سيتم إرفاق ملف النسخة الاحتياطية JSON مع التقرير اليومي 💾' : 'تم إيقاف إرفاق ملف JSON مع التقرير');
+        });
+
+        // Auto-detect Chat ID from Bot Token getUpdates
+        document.getElementById('detectTelegramChatIdBtn').addEventListener('click', async () => {
+          const token = document.getElementById('telegramBotTokenInput').value.trim();
+          if (!token) {
+            showToast('يرجى لصق توكن البوت (Bot Token) أولاً ثم إرسال رسالة /start للبوت في تلكرام', 'error');
+            return;
+          }
+          try {
+            showToast('جاري البحث عن الأيدي من آخر رسالة أرسلتها للبوت...', 'info');
+            const res = await fetch(`https://api.telegram.org/bot${token}/getUpdates`);
+            const data = await res.json();
+            if (!data || !data.ok || !Array.isArray(data.result) || data.result.length === 0) {
+              showToast('لم يتم العثور على رسائل حديثة! افتح البوت في تلكرام واضغط Start أو أرسل أي كلمة ثم حاول مرة أخرى', 'error');
+              return;
+            }
+            const lastUpdate = data.result[data.result.length - 1];
+            const msgObj = lastUpdate.message || lastUpdate.edited_message || lastUpdate.channel_post || (lastUpdate.my_chat_member && lastUpdate.my_chat_member.chat);
+            const chatId = msgObj && msgObj.chat ? msgObj.chat.id : (msgObj && msgObj.id ? msgObj.id : null);
+            if (!chatId) {
+              showToast('أرسل رسالة عادية للبوت في تلكرام ثم اضغط جلب الأيدي مرة أخرى', 'error');
+              return;
+            }
+            document.getElementById('telegramChatIdInput').value = String(chatId);
+            playVipSound('cash');
+            showToast(`تم اكتشاف الأيدي بنجاح: ${chatId} ✓`);
+          } catch (err) {
+            showToast('تعذر الاتصال ببوت التلكرام، تأكد من صحة التوكن واتصال الإنترنت', 'error');
+          }
+        });
+
+        // Save Telegram Settings & Send Connection Confirmation Notification
+        document.getElementById('saveAndTestTelegramBtn').addEventListener('click', async () => {
+          const token = document.getElementById('telegramBotTokenInput').value.trim();
+          const chatId = document.getElementById('telegramChatIdInput').value.trim();
+
+          if (!token || !chatId) {
+            showToast('يرجى إدخال توكن البوت (Bot Token) وأيدي الحساب (Chat ID)', 'error');
+            return;
+          }
+
+          state.telegram = state.telegram || JSON.parse(JSON.stringify(defaultTelegram));
+          state.telegram.botToken = token;
+          state.telegram.chatId = chatId;
+          state.telegram.enabled = true;
+          saveState();
+          renderTelegramAndPartnersSettingsUI();
+
+          const pCfg = getPartnersConfig();
+          const confirmMsg = [
+            `✅ <b>تم ربط نظام إدارة صيانة الموبايلات ببوت التلكرام بنجاح!</b>`,
+            ``,
+            `👤 <b>المسؤول:</b> ${escapeHtml(pCfg.partner1Name)}`,
+            `🤝 <b>الأطراف المسجلون:</b> ${escapeHtml(pCfg.partner1Name)} ، ${escapeHtml(pCfg.partner2Name)}${pCfg.enableParty3 ? ` ، ${escapeHtml(pCfg.partner3Name)}` : ''}`,
+            `⏰ <b>تنبيه تقسيم الحصة:</b> الساعة 11:30 مساءً (في حال عدم اعتماد حصة اليوم)`,
+            `📄 <b>التقرير اليومي الشامل + النسخة الاحتياطية:</b> الساعة 11:59 مساءً تلقائياً`,
+            `📅 <b>تاريخ التفعيل:</b> ${escapeHtml(getIssueDateDMY())}`
+          ].join('\n');
+
+          try {
+            showToast('جاري فحص الربط وإرسال إشعار التأكيد إلى تلكرام...', 'info');
+            await sendTelegramTextMessage(token, chatId, confirmMsg);
+            state.telegram.lastStatusText = `✅ تم الربط بنجاح وإرسال إشعار التأكيد إلى التلكرام (${getIssueDateDMY()})`;
+            saveState();
+            renderTelegramAndPartnersSettingsUI();
+            playVipSound('cash');
+            launchVipConfetti();
+            showToast('تم الربط بنجاح! وصلتك الآن رسالة تأكيد الربط على بوت التلكرام ✈️');
+          } catch (err) {
+            state.telegram.lastStatusText = `⚠️ تم حفظ التوكن والأيدي، ولكن تعذر إرسال الإشعار (تأكد من الضغط على Start داخل البوت في تلكرام)`;
+            saveState();
+            renderTelegramAndPartnersSettingsUI();
+            showToast('تأكد من فتح البوت في تلكرام والضغط على Start أولاً، ومن صحة التوكن والأيدي', 'error');
+          }
+        });
+
+        document.getElementById('sendTelegramReportNowSettingsBtn').addEventListener('click', () => {
+          sendDailyReportAndBackupToTelegram(getTodayISO(), 'إرسال يدوي فوري من الإعدادات', true);
+        });
+
+        document.getElementById('sendTestReminder1130Btn').addEventListener('click', () => {
+          send1130UnapprovedReminderToTelegram(getTodayISO(), true);
+        });
+
         // Reset All Data
         document.getElementById('resetAllDataBtn').addEventListener('click', () => {
           openConfirmModal(
@@ -5671,6 +6849,8 @@
       // Initialize App
       initEvents();
       renderAll();
+      setInterval(runTelegramAutoScheduler, 25000);
+      setTimeout(runTelegramAutoScheduler, 3500);
     })();
   </script>
 </body>
