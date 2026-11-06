@@ -741,6 +741,16 @@
         <span id="sidebarDebtBadge" class="money-blur-target text-[11px] px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 font-bold hidden">دين</span>
       </button>
 
+      <button type="button" data-tab="tab-parts-prices" class="nav-btn w-full flex items-center justify-between px-3.5 py-3 rounded-xl font-bold text-sm text-slate-700 hover:bg-slate-100 transition">
+        <div class="flex items-center gap-3">
+          <svg width="20" height="20" class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z"></path>
+          </svg>
+          <span>أسعار قطع الغيار</span>
+        </div>
+        <span id="sidebarPartsCountBadge" class="text-[11px] px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-700 font-bold">0</span>
+      </button>
+
       <button type="button" data-tab="tab-profits" class="nav-btn w-full flex items-center justify-between px-3.5 py-3 rounded-xl font-bold text-sm text-slate-700 hover:bg-slate-100 transition">
         <div class="flex items-center gap-3">
           <svg width="20" height="20" class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -912,6 +922,9 @@
               <span class="font-bold text-slate-700">مجموع تكلفة القطع الكلي: <strong id="perPartTotalCostBadge" class="money-blur-target text-rose-700 font-extrabold">0 د.ع</strong></span>
             </div>
           </div>
+
+          <!-- تلميح ذكي من قسم أسعار قطع الغيار عند كتابة اسم جهاز مسجل سابقاً -->
+          <div id="smartPartsPriceHintBox" class="hidden bg-amber-50 border border-amber-200 rounded-xl p-2.5 text-xs text-amber-900 space-y-1.5"></div>
 
           <!-- الحقول الافتراضية الموحدة (تظهر فقط قبل اختيار شريحة قطعة أو كمزامنة تلقائية) -->
           <div id="singlePartFallbackBox" class="space-y-3.5">
@@ -1184,6 +1197,146 @@
           <h4 class="text-xs sm:text-sm font-extrabold text-slate-800 mb-2">سجل الدفعات النقدية العامة المسددة لهذا المركز</h4>
           <div id="detailDebtPaymentsList" class="space-y-2"></div>
         </div>
+      </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- SECTION 2B: أسعار قطع الغيار (PARTS CATALOG)-->
+    <!-- ========================================== -->
+    <section id="tab-parts-prices" class="tab-section space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h1 class="text-lg sm:text-xl font-extrabold text-slate-900 flex items-center gap-2">
+            <span class="w-2 h-6 rounded-full bg-indigo-600 inline-block"></span>
+            قسم أسعار قطع الغيار ومصادر شرائها
+          </h1>
+          <p class="text-xs text-slate-500 mt-0.5">أي قطعة غيار تسجلها مع الأجهزة تتحول تلقائياً ومباشرة إلى هذا القسم مع سعرها ومن أي مركز جملة اشتريتها، كما يمكنك إضافة تسعيرات مباشرة</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" id="exportPartsCatalogPdfBtn" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs px-3.5 py-2 rounded-xl shadow-sm transition flex items-center gap-1.5">
+            <svg width="15" height="15" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
+            <span>تصدير قائمة أسعار القطع PDF</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- بطاقات ملخص سجل أسعار قطع الغيار -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+        <div class="bg-white rounded-2xl border border-slate-200 p-3.5 shadow-sm">
+          <span class="text-xs font-bold text-slate-500 block">إجمالي قطع الغيار المسجلة</span>
+          <span id="partsCatalogTotalCount" class="text-lg sm:text-xl font-extrabold text-indigo-600 mt-1 block">0 قطعة</span>
+          <span id="partsCatalogModelsCount" class="text-[11px] text-slate-400 mt-0.5 block">تُحفظ تلقائياً من الأجهزة ومن الإدخال المباشر</span>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-3.5 shadow-sm">
+          <span class="text-xs font-bold text-slate-500 block">إجمالي تكلفة القطع المسجلة</span>
+          <span id="partsCatalogTotalCost" class="money-blur-target text-lg sm:text-xl font-extrabold text-rose-600 mt-1 block">0 د.ع</span>
+          <span class="text-[11px] text-slate-400 mt-0.5 block">مجموع أسعار الشراء من المراكز</span>
+        </div>
+        <div class="bg-white rounded-2xl border border-emerald-200 p-3.5 shadow-sm">
+          <span class="text-xs font-bold text-emerald-700 block">أكثر مركز جملة سحبت منه قطع</span>
+          <span id="partsCatalogTopWholesaler" class="text-base sm:text-lg font-extrabold text-emerald-700 mt-1 block truncate">—</span>
+          <span id="partsCatalogTopWholesalerSub" class="text-[11px] text-slate-400 mt-0.5 block">حسب سجل مشترياتك</span>
+        </div>
+      </div>
+
+      <!-- نموذج إضافة أو حفظ تسعيرة قطعة غيار مباشرة في القسم -->
+      <form id="addManualPartCatalogForm" class="bg-white rounded-2xl shadow-sm border-2 border-indigo-100 p-4 sm:p-5 space-y-3.5">
+        <input type="hidden" id="editingCatalogPartId" value="" />
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-100">
+          <div>
+            <h2 id="catalogFormHeading" class="text-sm sm:text-base font-extrabold text-slate-900">إضافة قطعة غيار وسعرها مباشرة إلى الدليل</h2>
+            <p class="text-[11px] text-slate-500">ملاحظة: أي قطعة تسجلها في قسم (جهاز جديد) تنزل هنا تلقائياً، وهذا النموذج لحفظ أسعار قطع إضافية سألت عنها أو اشتريتها للمحل</p>
+          </div>
+          <button type="button" id="cancelEditCatalogPartBtn" class="hidden text-xs font-bold text-rose-600 hover:underline">إلغاء التعديل</button>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-2.5">
+          <div class="lg:col-span-1">
+            <label for="catalogDeviceModelInput" class="block text-xs font-bold text-slate-700 mb-1">اسم الموبايل *</label>
+            <input type="text" id="catalogDeviceModelInput" required placeholder="مثال: انفنكس سمارت 8" class="w-full rounded-xl border border-slate-300 bg-slate-50/70 px-3 py-2 text-xs sm:text-sm font-bold text-slate-900 focus:bg-white focus:border-indigo-600 outline-none" />
+          </div>
+
+          <div class="lg:col-span-1">
+            <label for="catalogPartNameInput" class="block text-xs font-bold text-slate-700 mb-1">نوع القطعة *</label>
+            <input type="text" id="catalogPartNameInput" list="catalogPartTypeSuggestions" required placeholder="مثال: شاشة، بطارية، ظهر..." class="w-full rounded-xl border border-slate-300 bg-slate-50/70 px-3 py-2 text-xs sm:text-sm font-bold text-slate-900 focus:bg-white focus:border-indigo-600 outline-none" />
+            <datalist id="catalogPartTypeSuggestions">
+              <option value="شاشة"></option>
+              <option value="بطارية"></option>
+              <option value="ظهر"></option>
+              <option value="شاصي"></option>
+              <option value="بورد شحن"></option>
+              <option value="لمس"></option>
+              <option value="فلاتة شحن"></option>
+              <option value="كاميرا"></option>
+              <option value="سماعة"></option>
+            </datalist>
+          </div>
+
+          <div class="lg:col-span-1">
+            <label for="catalogPartCostInput" class="block text-xs font-bold text-slate-700 mb-1">سعر القطعة (د.ع) *</label>
+            <input type="number" id="catalogPartCostInput" required min="0" step="any" placeholder="0" class="w-full rounded-xl border border-slate-300 bg-slate-50/70 px-3 py-2 text-xs sm:text-sm font-extrabold text-slate-900 focus:bg-white focus:border-indigo-600 outline-none" />
+          </div>
+
+          <div class="lg:col-span-1">
+            <label for="catalogWholesalerSelect" class="block text-xs font-bold text-slate-700 mb-1">منين جايبها (المركز) *</label>
+            <select id="catalogWholesalerSelect" class="w-full rounded-xl border border-slate-300 bg-slate-50/70 px-2.5 py-2 text-xs sm:text-sm font-bold text-slate-900 focus:bg-white focus:border-indigo-600 outline-none">
+              <option value="">-- اختر المركز --</option>
+            </select>
+          </div>
+
+          <div class="lg:col-span-1">
+            <label for="catalogNoteInput" class="block text-xs font-bold text-slate-700 mb-1">تفاصيل / نوعية (اختياري)</label>
+            <input type="text" id="catalogNoteInput" placeholder="مثال: وكالة / أولى / نقد" class="w-full rounded-xl border border-slate-300 bg-slate-50/70 px-3 py-2 text-xs sm:text-sm text-slate-900 focus:bg-white focus:border-indigo-600 outline-none" />
+          </div>
+
+          <div class="lg:col-span-1 flex items-end">
+            <button type="submit" id="saveManualPartCatalogBtn" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold py-2 px-3 rounded-xl shadow-sm transition text-xs sm:text-sm">
+              حفظ في أسعار القطع
+            </button>
+          </div>
+        </div>
+      </form>
+
+      <!-- شريط البحث والفلترة المتقدمة في أسعار قطع الغيار -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200/90 p-4 sm:p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2.5">
+          <div>
+            <h2 class="text-sm sm:text-base font-extrabold text-slate-900">سجل ودليل أسعار قطع الغيار ومصادرها</h2>
+            <p class="text-xs text-slate-500">ابحث باسم الموبايل أو نوع القطعة أو اسم المركز لتعرف فوراً بيش اشتريتها ومنين</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" id="partsViewAllBtn" class="py-1.5 px-3 rounded-xl font-bold text-xs bg-indigo-600 text-white shadow-sm transition">
+              📋 كل القطع والتفاصيل بالتاريخ
+            </button>
+            <button type="button" id="partsViewGroupedBtn" class="py-1.5 px-3 rounded-xl font-bold text-xs bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+              🏷️ ملخص أحدث الأسعار (حسب الموبايل)
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+          <div>
+            <input type="text" id="partsCatalogSearchInput" placeholder="🔍 ابحث باسم الجهاز أو القطعة أو المركز..." class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-xs sm:text-sm font-bold outline-none focus:bg-white focus:border-indigo-600" />
+          </div>
+          <div>
+            <select id="partsCatalogTypeFilter" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-xs sm:text-sm font-bold text-slate-700 outline-none focus:border-indigo-600">
+              <option value="all">كل أنواع القطع (شاشة، بطارية، ظهر...)</option>
+              <option value="شاشة">شاشات فقط</option>
+              <option value="بطارية">بطاريات فقط</option>
+              <option value="ظهر">أظهر (ظهر) فقط</option>
+              <option value="شاصي">شاصي فقط</option>
+              <option value="بورد شحن">بورد شحن / فلاتات</option>
+              <option value="other">قطع أخرى</option>
+            </select>
+          </div>
+          <div>
+            <select id="partsCatalogWholesalerFilter" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-xs sm:text-sm font-bold text-slate-700 outline-none focus:border-indigo-600">
+              <option value="all">كل مراكز الجملة</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="partsCatalogListContainer" class="space-y-2.5"></div>
       </div>
     </section>
 
@@ -1469,6 +1622,26 @@
           <button type="submit" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs sm:text-sm py-2 px-4 rounded-xl transition">إضافة لجيبي</button>
         </div>
       </form>
+
+      <!-- ==================================================== -->
+      <!-- المحافظ الخاصة وصناديق الالتزامات (إيجار الشقة، المولدة والوطنية، الخ) -->
+      <!-- ==================================================== -->
+      <div id="pocketSpecialWalletsSection" class="bg-white rounded-2xl shadow-sm border-2 border-indigo-200/90 p-4 sm:p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-slate-100">
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="px-2 py-0.5 rounded-lg bg-indigo-100 text-indigo-800 font-extrabold text-[11px]">المحافظ الخاصة والعداد</span>
+              <h2 class="text-sm sm:text-base font-extrabold text-slate-900">محافظي الخاصة (إيجار الشقة / مولدة ووطنية المحل)</h2>
+            </div>
+            <p class="text-xs text-slate-500 mt-0.5">ضع المبالغ في محافظك الخاصة وتابع خط العداد حتى تصل للمبلغ المطلوب (تُخصم تلقائياً من جيبك أو من ربح اليوم حسب إعداد كل محفظة)</p>
+          </div>
+          <button type="button" id="jumpToWalletsSettingsBtn" class="bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-xs px-3.5 py-2 rounded-xl shadow-sm transition flex items-center gap-1.5">
+            <span>⚙️ إنشاء / ضبط المحافظ الخاصة من الإعدادات</span>
+          </button>
+        </div>
+
+        <div id="pocketSpecialWalletsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+      </div>
 
       <!-- القسم الفرعي: مصاريف خاصة (مع اختيار الخصم من أرباحي بجيبي أو من أرباح المحل) -->
       <div class="bg-white rounded-2xl shadow-sm border-2 border-rose-200/80 p-4 sm:p-5 space-y-4">
@@ -1861,6 +2034,81 @@
       </div>
 
       <!-- ==================================================== -->
+      <!-- 2B. إعدادات المحافظ الخاصة (إيجار الشقة / مولدة ووطنية المحل) -->
+      <!-- ==================================================== -->
+      <div id="specialWalletsSettingsCard" class="bg-white rounded-2xl shadow-sm border-2 border-emerald-300 p-4 sm:p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100">
+          <div class="flex items-center gap-2.5">
+            <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-lg font-extrabold shrink-0">
+              🏦
+            </div>
+            <div>
+              <h2 class="text-sm sm:text-base font-extrabold text-slate-900">إعدادات المحافظ الخاصة وخط العداد (إيجار الشقة، مولدة ووطنية المحل، وغيرها)</h2>
+              <p class="text-xs text-slate-500">أنشئ أي محفظة خاصة، واكتب المبلغ المطلوب منك، وحدد هل تنخصم المبالغ الموضوعة فيها من (جيبي) أم من (ربح اليوم للمحل)</p>
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button type="button" id="createPresetRentWalletBtn" class="bg-rose-50 hover:bg-rose-100 border border-rose-300 text-rose-900 font-extrabold text-xs px-3 py-1.5 rounded-xl transition">
+              🏠 + إنشاء محفظة "إيجار الشقة" (من جيبي)
+            </button>
+            <button type="button" id="createPresetGeneratorWalletBtn" class="bg-amber-50 hover:bg-amber-100 border border-amber-300 text-amber-900 font-extrabold text-xs px-3 py-1.5 rounded-xl transition">
+              ⚡ + إنشاء محفظة "مولدة ووطنية المحل" (من ربح اليوم)
+            </button>
+          </div>
+        </div>
+
+        <!-- نموذج إنشاء / تعديل محفظة خاصة -->
+        <form id="specialWalletConfigForm" class="bg-slate-50/80 border border-slate-200 rounded-2xl p-4 space-y-3.5">
+          <input type="hidden" id="editingSpecialWalletId" value="" />
+          <div class="flex items-center justify-between">
+            <h3 id="specialWalletFormTitle" class="text-xs sm:text-sm font-extrabold text-slate-900">إضافة أو ضبط محفظة خاصة جديدة</h3>
+            <button type="button" id="cancelEditSpecialWalletBtn" class="hidden text-xs font-bold text-rose-600 hover:underline">إلغاء التعديل</button>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label for="specialWalletNameInput" class="block text-xs font-bold text-slate-700 mb-1">اسم المحفظة الخاصة <span class="text-rose-500">*</span></label>
+              <input type="text" id="specialWalletNameInput" required placeholder="مثال: إيجار الشقة / مولدة ووطنية المحل" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs sm:text-sm font-bold text-slate-900 focus:border-indigo-600 outline-none" />
+            </div>
+
+            <div>
+              <label for="specialWalletTargetInput" class="block text-xs font-bold text-slate-700 mb-1">شكد مطلوب منك؟ (المبلغ الهدف د.ع) <span class="text-rose-500">*</span></label>
+              <input type="number" id="specialWalletTargetInput" required min="1" step="any" placeholder="مثال: 100000 أو 200000" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs sm:text-sm font-extrabold text-slate-900 focus:border-indigo-600 outline-none" />
+            </div>
+
+            <div>
+              <label for="specialWalletNoteInput" class="block text-xs font-bold text-slate-700 mb-1">ملاحظة / موعد الاستحقاق (اختياري)</label>
+              <input type="text" id="specialWalletNoteInput" placeholder="مثال: قسط يوم 1/1 أو تسديد نهاية الشهر" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs sm:text-sm text-slate-900 focus:border-indigo-600 outline-none" />
+            </div>
+          </div>
+
+          <!-- إعداد خصم المحفظة: من جيبي لو من ربح اليوم -->
+          <div>
+            <label class="block text-xs sm:text-sm font-bold text-slate-800 mb-1.5">إعداد الخصم داخل المحفظة: منين تنخصم الفلوس الي تحطها بهذه المحفظة؟ <span class="text-rose-500">*</span></label>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <button type="button" id="walletSourcePocketBtn" class="py-2.5 px-3.5 rounded-xl font-extrabold text-xs sm:text-sm border-2 transition flex items-center justify-center gap-2 bg-rose-600 text-white border-rose-600 shadow-sm">
+                <span>👛 تنخصم من جيبي (من أرباحي الموجودة بجيبي)</span>
+              </button>
+              <button type="button" id="walletSourceShopBtn" class="py-2.5 px-3.5 rounded-xl font-extrabold text-xs sm:text-sm border-2 transition flex items-center justify-center gap-2 bg-white text-slate-700 border-slate-300 hover:bg-amber-50">
+                <span>🏪 تنخصم من ربح اليوم للمحل (قبل تقسيم الحصة)</span>
+              </button>
+            </div>
+            <p id="walletSourceHintText" class="text-[11px] text-rose-700 font-semibold mt-1">أي مبلغ تضعه في هذه المحفظة سيُخصم تلقائياً من الفلوس الكلية الموجودة في جيبك ويُضاف لعداد المحفظة.</p>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+            <span class="text-[11px] text-slate-500">ستظهر المحفظة مع خط العداد في هذا القسم وفي قسم (جيبي) للإيداع السريع.</span>
+            <button type="submit" id="saveSpecialWalletConfigBtn" class="bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs sm:text-sm px-5 py-2.5 rounded-xl shadow-sm transition">
+              حفظ إعدادات المحفظة الخاصة ✓
+            </button>
+          </div>
+        </form>
+
+        <!-- قائمة المحافظ الخاصة الحالية في الإعدادات -->
+        <div id="settingsSpecialWalletsList" class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-1"></div>
+      </div>
+
+      <!-- ==================================================== -->
       <!-- 3. إعدادات أطراف تقسيم الربح الصافي (الشركاء الثلاثة)   -->
       <!-- ==================================================== -->
       <div id="partnersSettingsCard" class="bg-white rounded-2xl shadow-sm border-2 border-purple-200/90 p-4 sm:p-5 space-y-4">
@@ -2074,21 +2322,29 @@
 
   <!-- Fixed Bottom Navigation Bar for Android / Phones / Tablets -->
   <nav class="mobile-only-bar lg:hidden fixed bottom-0 right-0 left-0 z-30 bg-white/95 backdrop-blur border-t border-slate-200 shadow-lg px-1 py-1">
-    <div class="grid grid-cols-5 gap-0.5 max-w-lg mx-auto">
-      <button type="button" data-tab="tab-new-device" class="mobile-nav-btn active relative flex flex-col items-center justify-center py-1.5 px-1 text-slate-500 transition">
-        <span class="nav-indicator absolute top-0 w-7 h-1 rounded-b-full bg-indigo-600 opacity-0 scale-x-50 transition-all"></span>
-        <svg width="20" height="20" class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+    <div class="grid grid-cols-6 gap-0.5 max-w-xl mx-auto">
+      <button type="button" data-tab="tab-new-device" class="mobile-nav-btn active relative flex flex-col items-center justify-center py-1.5 px-0.5 text-slate-500 transition">
+        <span class="nav-indicator absolute top-0 w-6 h-1 rounded-b-full bg-indigo-600 opacity-0 scale-x-50 transition-all"></span>
+        <svg width="19" height="19" class="w-4 h-4 sm:w-5 sm:h-5 mb-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"></path>
         </svg>
-        <span class="text-[11px] leading-tight">جهاز جديد</span>
+        <span class="text-[10px] sm:text-[11px] leading-tight">جهاز جديد</span>
       </button>
 
-      <button type="button" data-tab="tab-wholesalers" class="mobile-nav-btn relative flex flex-col items-center justify-center py-1.5 px-1 text-slate-500 transition">
-        <span class="nav-indicator absolute top-0 w-7 h-1 rounded-b-full bg-indigo-600 opacity-0 scale-x-50 transition-all"></span>
-        <svg width="20" height="20" class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <button type="button" data-tab="tab-wholesalers" class="mobile-nav-btn relative flex flex-col items-center justify-center py-1.5 px-0.5 text-slate-500 transition">
+        <span class="nav-indicator absolute top-0 w-6 h-1 rounded-b-full bg-indigo-600 opacity-0 scale-x-50 transition-all"></span>
+        <svg width="19" height="19" class="w-4 h-4 sm:w-5 sm:h-5 mb-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path>
         </svg>
-        <span class="text-[11px] leading-tight">مراكز الجملة</span>
+        <span class="text-[10px] sm:text-[11px] leading-tight">مراكز الجملة</span>
+      </button>
+
+      <button type="button" data-tab="tab-parts-prices" class="mobile-nav-btn relative flex flex-col items-center justify-center py-1.5 px-0.5 text-slate-500 transition">
+        <span class="nav-indicator absolute top-0 w-6 h-1 rounded-b-full bg-indigo-600 opacity-0 scale-x-50 transition-all"></span>
+        <svg width="19" height="19" class="w-4 h-4 sm:w-5 sm:h-5 mb-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z"></path>
+        </svg>
+        <span class="text-[10px] sm:text-[11px] leading-tight">أسعار القطع</span>
       </button>
 
       <button type="button" data-tab="tab-profits" class="mobile-nav-btn relative flex flex-col items-center justify-center py-1.5 px-1 text-slate-500 transition">
@@ -2306,7 +2562,9 @@
         debtPayments: [],
         dailyShares: {},
         expenses: [],
-        deposits: []
+        deposits: [],
+        specialWallets: [],
+        partsCatalog: []
       };
 
       // Encode / Decode UTF-8 JSON to Base64 for lossless backup restoration (JSON & PDF)
@@ -2393,6 +2651,8 @@
       let currentPartsConfigMap = {}; // keyed by chip name ('شاشة', 'ظهر', etc.)
       let currentPayType = 'cash';
       let currentExpenseDeductFrom = 'pocket'; // 'pocket' | 'shop'
+      let currentWalletSourceType = 'pocket'; // 'pocket' | 'shop'
+      let partsCatalogViewMode = 'all'; // 'all' | 'grouped'
       let activeWholesalerDetailId = null;
       let profitFilterMode = 'single';
       let lastSelectedRatio = null;
@@ -2447,7 +2707,13 @@
           debtPayments: Array.isArray(merged.debtPayments) ? merged.debtPayments : [],
           dailyShares: restoredDailyShares,
           expenses: Array.isArray(merged.expenses) ? merged.expenses : [],
-          deposits: Array.isArray(merged.deposits) ? merged.deposits : []
+          deposits: Array.isArray(merged.deposits) ? merged.deposits : [],
+          specialWallets: Array.isArray(merged.specialWallets)
+            ? merged.specialWallets
+            : (Array.isArray(base.specialWallets) ? base.specialWallets : []),
+          partsCatalog: Array.isArray(merged.partsCatalog)
+            ? merged.partsCatalog
+            : (Array.isArray(base.partsCatalog) ? base.partsCatalog : [])
         };
       }
 
@@ -3356,7 +3622,9 @@
           debtPayments: state.debtPayments,
           dailyShares: cleanDailyShares,
           expenses: state.expenses,
-          deposits: state.deposits
+          deposits: state.deposits,
+          specialWallets: Array.isArray(state.specialWallets) ? state.specialWallets : [],
+          partsCatalog: Array.isArray(state.partsCatalog) ? state.partsCatalog : []
         };
 
         const token = encodeBackupPayloadBase64(fullData);
@@ -5202,6 +5470,688 @@
       }
 
       // ==========================================
+      // SPECIAL WALLETS ENGINE (المحافظ الخاصة وخط العداد)
+      // ==========================================
+      function setWalletConfigSourceType(source) {
+        currentWalletSourceType = source === 'shop' ? 'shop' : 'pocket';
+        const pocketBtn = document.getElementById('walletSourcePocketBtn');
+        const shopBtn = document.getElementById('walletSourceShopBtn');
+        const hintEl = document.getElementById('walletSourceHintText');
+        if (!pocketBtn || !shopBtn || !hintEl) return;
+
+        if (currentWalletSourceType === 'pocket') {
+          pocketBtn.className = 'py-2.5 px-3.5 rounded-xl font-extrabold text-xs sm:text-sm border-2 transition flex items-center justify-center gap-2 bg-rose-600 text-white border-rose-600 shadow-sm';
+          shopBtn.className = 'py-2.5 px-3.5 rounded-xl font-extrabold text-xs sm:text-sm border-2 transition flex items-center justify-center gap-2 bg-white text-slate-700 border-slate-300 hover:bg-amber-50';
+          hintEl.textContent = 'أي مبلغ تضعه في هذه المحفظة سيُخصم تلقائياً من الفلوس الكلية الموجودة في جيبك ويُضاف لعداد المحفظة.';
+          hintEl.className = 'text-[11px] text-rose-700 font-semibold mt-1';
+        } else {
+          shopBtn.className = 'py-2.5 px-3.5 rounded-xl font-extrabold text-xs sm:text-sm border-2 transition flex items-center justify-center gap-2 bg-amber-600 text-white border-amber-600 shadow-sm';
+          pocketBtn.className = 'py-2.5 px-3.5 rounded-xl font-extrabold text-xs sm:text-sm border-2 transition flex items-center justify-center gap-2 bg-white text-slate-700 border-slate-300 hover:bg-rose-50';
+          hintEl.textContent = 'أي مبلغ تضعه في هذه المحفظة سيُخصم تلقائياً من صافي ربح اليوم للمحل (قبل تقسيم الحصة) ويُضاف لعداد المحفظة.';
+          hintEl.className = 'text-[11px] text-amber-800 font-semibold mt-1';
+        }
+      }
+
+      function resetSpecialWalletConfigForm() {
+        const editIdEl = document.getElementById('editingSpecialWalletId');
+        const nameEl = document.getElementById('specialWalletNameInput');
+        const targetEl = document.getElementById('specialWalletTargetInput');
+        const noteEl = document.getElementById('specialWalletNoteInput');
+        const titleEl = document.getElementById('specialWalletFormTitle');
+        const cancelBtn = document.getElementById('cancelEditSpecialWalletBtn');
+        if (!editIdEl) return;
+
+        editIdEl.value = '';
+        nameEl.value = '';
+        targetEl.value = '';
+        noteEl.value = '';
+        titleEl.textContent = 'إضافة أو ضبط محفظة خاصة جديدة';
+        cancelBtn.classList.add('hidden');
+        setWalletConfigSourceType('pocket');
+      }
+
+      function getWalletStats(wallet) {
+        const txs = Array.isArray(wallet.transactions) ? wallet.transactions : [];
+        const activeTxs = txs.filter(t => !t.settled);
+        const settledTxs = txs.filter(t => t.settled);
+        const savedAmount = activeTxs.reduce((s, t) => s + (Number(t.amount) || 0), 0);
+        const settledTotal = settledTxs.reduce((s, t) => s + (Number(t.amount) || 0), 0);
+        const targetAmount = Math.max(1, Number(wallet.targetAmount) || 0);
+        const remaining = Math.max(0, targetAmount - savedAmount);
+        const rawPct = targetAmount > 0 ? Math.round((savedAmount / targetAmount) * 100) : 0;
+        const pct = Math.min(100, Math.max(0, rawPct));
+        const isCompleted = savedAmount >= targetAmount && targetAmount > 0;
+        return {
+          activeTxs,
+          settledTxs,
+          savedAmount,
+          settledTotal,
+          targetAmount,
+          remaining,
+          rawPct,
+          pct,
+          isCompleted
+        };
+      }
+
+      function buildSpecialWalletCardHtml(wallet, contextPrefix) {
+        const st = getWalletStats(wallet);
+        const isShop = wallet.deductFrom === 'shop';
+        const sourceBadgeClass = isShop
+          ? 'bg-amber-100 text-amber-900 border border-amber-300'
+          : 'bg-rose-100 text-rose-800 border border-rose-300';
+        const sourceBadgeText = isShop
+          ? '🏪 تنخصم من ربح اليوم للمحل'
+          : '👛 تنخصم من جيبي';
+
+        const barColorClass = st.isCompleted
+          ? 'bg-gradient-to-l from-emerald-500 to-teal-500'
+          : isShop
+          ? 'bg-gradient-to-l from-amber-500 to-orange-500'
+          : 'bg-gradient-to-l from-indigo-600 to-purple-600';
+
+        const cardBorderClass = st.isCompleted
+          ? 'border-emerald-400 bg-emerald-50/20'
+          : isShop
+          ? 'border-amber-200 bg-white'
+          : 'border-indigo-200 bg-white';
+
+        const recentTxsHtml = st.activeTxs.length === 0
+          ? `<div class="text-center py-2.5 text-[11px] text-slate-400 bg-slate-50 rounded-xl border border-dashed border-slate-200">لم تضع أي مبلغ في هذه الدورة بعد.</div>`
+          : `<div class="space-y-1.5 max-h-40 overflow-y-auto pr-0.5">
+              ${st.activeTxs.slice().reverse().map(tx => `
+                <div class="flex items-center justify-between gap-2 bg-slate-50 border border-slate-200/80 rounded-xl px-2.5 py-1.5 text-xs">
+                  <div class="min-w-0">
+                    <span class="money-blur-target font-extrabold text-emerald-700">+${formatCurrency(tx.amount)}</span>
+                    ${tx.note ? `<span class="text-slate-600 mr-1.5">(${escapeHtml(tx.note)})</span>` : ''}
+                    <span class="text-[10px] text-slate-400 block">${escapeHtml(tx.date)} — ${tx.deductFrom === 'shop' ? 'مخصوم من ربح المحل' : 'مخصوم من جيبي'}</span>
+                  </div>
+                  <button type="button" data-delete-wallet-tx="${escapeHtml(tx.id)}" data-wallet-id="${escapeHtml(wallet.id)}" class="text-[11px] text-rose-600 hover:bg-rose-50 px-2 py-1 rounded-lg font-bold shrink-0" title="حذف واسترجاع المبلغ">
+                    استرجاع ✕
+                  </button>
+                </div>
+              `).join('')}
+            </div>`;
+
+        return `
+          <div class="rounded-2xl border-2 ${cardBorderClass} p-4 shadow-sm space-y-3.5 flex flex-col justify-between transition">
+            <div class="space-y-3">
+              <!-- رأس البطاقة -->
+              <div class="flex flex-wrap items-start justify-between gap-2">
+                <div>
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    <h3 class="text-sm sm:text-base font-extrabold text-slate-900">${escapeHtml(wallet.name)}</h3>
+                    <span class="text-[10px] px-2 py-0.5 rounded-full font-extrabold ${sourceBadgeClass}">${sourceBadgeText}</span>
+                  </div>
+                  ${wallet.note ? `<p class="text-[11px] text-slate-500 mt-0.5">${escapeHtml(wallet.note)}</p>` : ''}
+                </div>
+                <div class="flex items-center gap-1">
+                  <button type="button" data-edit-special-wallet="${escapeHtml(wallet.id)}" class="p-1.5 rounded-lg bg-slate-100 hover:bg-indigo-50 text-slate-600 hover:text-indigo-600 transition" title="تعديل إعدادات المحفظة">
+                    <svg width="15" height="15" class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"></path></svg>
+                  </button>
+                  <button type="button" data-delete-special-wallet="${escapeHtml(wallet.id)}" class="p-1.5 rounded-lg bg-slate-100 hover:bg-rose-50 text-slate-500 hover:text-rose-600 transition" title="حذف المحفظة">
+                    <svg width="15" height="15" class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                  </button>
+                </div>
+              </div>
+
+              <!-- أرقام المحفظة وخط العداد (Progress Bar) -->
+              <div class="bg-slate-50 border border-slate-200/90 rounded-2xl p-3 space-y-2">
+                <div class="flex flex-wrap items-baseline justify-between gap-1">
+                  <div>
+                    <span class="text-[11px] font-bold text-slate-500 block">المجموع داخل المحفظة الآن:</span>
+                    <span class="money-blur-target text-lg sm:text-xl font-extrabold text-emerald-700">${formatCurrency(st.savedAmount)}</span>
+                    <span class="text-xs text-slate-500 font-bold">من أصل <strong class="money-blur-target text-slate-900">${formatCurrency(st.targetAmount)}</strong></span>
+                  </div>
+                  <span class="text-xs font-extrabold px-2.5 py-0.5 rounded-full ${st.isCompleted ? 'bg-emerald-100 text-emerald-800 border border-emerald-300' : 'bg-indigo-100 text-indigo-800'}">
+                    ${st.rawPct}%
+                  </span>
+                </div>
+
+                <!-- خط العداد البصري -->
+                <div class="w-full h-3.5 bg-slate-200 rounded-full overflow-hidden p-0.5">
+                  <div class="h-full rounded-full transition-all duration-500 ${barColorClass}" style="width: ${st.pct}%;"></div>
+                </div>
+
+                <div class="flex flex-wrap items-center justify-between gap-1 text-[11px]">
+                  ${st.isCompleted
+                    ? `<span class="font-extrabold text-emerald-700">🎉 اكتمل المبلغ المطلوب بالكامل! ${st.savedAmount > st.targetAmount ? `(فائض: ${formatCurrency(st.savedAmount - st.targetAmount)})` : ''}</span>`
+                    : `<span class="font-bold text-slate-600">الباقي للوصول للمبلغ المطلوب: <strong class="money-blur-target text-rose-700">${formatCurrency(st.remaining)}</strong></span>`
+                  }
+                  <span class="text-slate-400 font-semibold">${st.activeTxs.length} دفعة مضافة</span>
+                </div>
+              </div>
+
+              <!-- إدخال مبلغ جديد للمحفظة الخاصة -->
+              <div class="bg-indigo-50/40 border border-indigo-100 rounded-xl p-3 space-y-2">
+                <label class="block text-xs font-extrabold text-slate-800">وضع مبلغ جديد في (${escapeHtml(wallet.name)}):</label>
+                <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+                  <div class="sm:col-span-5">
+                    <input type="number" id="${contextPrefix}_amt_${escapeHtml(wallet.id)}" min="1" step="any" placeholder="المبلغ (د.ع)" class="w-full rounded-xl border border-slate-300 bg-white px-2.5 py-1.5 text-xs sm:text-sm font-extrabold text-slate-900 outline-none focus:border-indigo-600" />
+                  </div>
+                  <div class="sm:col-span-4">
+                    <input type="text" id="${contextPrefix}_note_${escapeHtml(wallet.id)}" placeholder="ملاحظة (اختياري)" class="w-full rounded-xl border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-900 outline-none focus:border-indigo-600" />
+                  </div>
+                  <div class="sm:col-span-3">
+                    <input type="date" id="${contextPrefix}_date_${escapeHtml(wallet.id)}" value="${getTodayISO()}" class="w-full rounded-xl border border-slate-300 bg-white px-2 py-1.5 text-[11px] font-bold text-slate-800 outline-none focus:border-indigo-600" />
+                  </div>
+                </div>
+
+                <!-- أزرار مبالغ سريعة + زر الإيداع -->
+                <div class="flex flex-wrap items-center justify-between gap-1.5 pt-0.5">
+                  <div class="flex flex-wrap gap-1">
+                    <button type="button" data-wallet-quick-add="${escapeHtml(wallet.id)}" data-context-prefix="${contextPrefix}" data-val="2000" class="text-[10px] bg-white hover:bg-indigo-50 border border-slate-300 rounded-lg px-2 py-0.5 font-bold text-slate-700">+2,000</button>
+                    <button type="button" data-wallet-quick-add="${escapeHtml(wallet.id)}" data-context-prefix="${contextPrefix}" data-val="4000" class="text-[10px] bg-white hover:bg-indigo-50 border border-slate-300 rounded-lg px-2 py-0.5 font-bold text-slate-700">+4,000</button>
+                    <button type="button" data-wallet-quick-add="${escapeHtml(wallet.id)}" data-context-prefix="${contextPrefix}" data-val="5000" class="text-[10px] bg-white hover:bg-indigo-50 border border-slate-300 rounded-lg px-2 py-0.5 font-bold text-slate-700">+5,000</button>
+                    <button type="button" data-wallet-quick-add="${escapeHtml(wallet.id)}" data-context-prefix="${contextPrefix}" data-val="10000" class="text-[10px] bg-white hover:bg-indigo-50 border border-slate-300 rounded-lg px-2 py-0.5 font-bold text-slate-700">+10,000</button>
+                    <button type="button" data-wallet-quick-add="${escapeHtml(wallet.id)}" data-context-prefix="${contextPrefix}" data-val="25000" class="text-[10px] bg-white hover:bg-indigo-50 border border-slate-300 rounded-lg px-2 py-0.5 font-bold text-slate-700">+25,000</button>
+                  </div>
+                  <button type="button" data-deposit-wallet-btn="${escapeHtml(wallet.id)}" data-context-prefix="${contextPrefix}" class="bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs px-3.5 py-1.5 rounded-xl shadow-sm transition">
+                    ➕ وضع في المحفظة
+                  </button>
+                </div>
+              </div>
+
+              <!-- سجل الدفعات الموضوعة في المحفظة -->
+              <div class="space-y-1">
+                <div class="flex items-center justify-between text-[11px] text-slate-500 font-bold">
+                  <span>سجل المبالغ الموضوعة بهذه المحفظة:</span>
+                  ${st.settledTotal > 0 ? `<span class="text-emerald-700">دورات مسددة سابقاً: ${formatCurrency(st.settledTotal)}</span>` : ''}
+                </div>
+                ${recentTxsHtml}
+              </div>
+            </div>
+
+            <!-- زر تسديد المبلغ وتصفير العداد لدورة جديدة -->
+            ${st.savedAmount > 0 ? `
+              <div class="pt-2 border-t border-slate-100 flex items-center justify-between gap-2">
+                <span class="text-[10px] text-slate-400">عند دفع الإيجار أو تسديد المولدة، صفّر العداد لدورة جديدة:</span>
+                <button type="button" data-settle-special-wallet="${escapeHtml(wallet.id)}" class="bg-slate-800 hover:bg-slate-900 text-white font-bold text-[11px] px-3 py-1.5 rounded-xl transition shrink-0">
+                  ✅ تسديد المبلغ وتصفير العداد
+                </button>
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }
+
+      function renderSpecialWalletsSection() {
+        if (!Array.isArray(state.specialWallets)) {
+          state.specialWallets = [];
+        }
+        const pocketGrid = document.getElementById('pocketSpecialWalletsGrid');
+        const settingsGrid = document.getElementById('settingsSpecialWalletsList');
+
+        if (state.specialWallets.length === 0) {
+          const emptyHtml = `
+            <div class="col-span-full text-center py-6 px-4 bg-slate-50 rounded-2xl border border-dashed border-slate-300 space-y-2.5">
+              <p class="text-xs sm:text-sm font-bold text-slate-600">لم تقم بإنشاء محفظة خاصة بعد (مثل: إيجار الشقة أو مولدة ووطنية المحل).</p>
+              <div class="flex flex-wrap items-center justify-center gap-2">
+                <button type="button" data-quick-create-wallet="rent" class="bg-rose-600 hover:bg-rose-700 text-white font-extrabold text-xs px-3.5 py-2 rounded-xl shadow-sm transition">
+                  🏠 + إنشاء محفظة "إيجار الشقة" (تنخصم من جيبي)
+                </button>
+                <button type="button" data-quick-create-wallet="generator" class="bg-amber-600 hover:bg-amber-700 text-white font-extrabold text-xs px-3.5 py-2 rounded-xl shadow-sm transition">
+                  ⚡ + إنشاء محفظة "مولدة ووطنية المحل" (تنخصم من ربح اليوم)
+                </button>
+              </div>
+            </div>
+          `;
+          if (pocketGrid) pocketGrid.innerHTML = emptyHtml;
+          if (settingsGrid) settingsGrid.innerHTML = emptyHtml;
+          return;
+        }
+
+        if (pocketGrid) {
+          pocketGrid.innerHTML = state.specialWallets.map(w => buildSpecialWalletCardHtml(w, 'pck')).join('');
+        }
+        if (settingsGrid) {
+          settingsGrid.innerHTML = state.specialWallets.map(w => buildSpecialWalletCardHtml(w, 'set')).join('');
+        }
+      }
+
+      function depositIntoSpecialWallet(walletId, amount, dateStr, noteStr) {
+        const wallet = (state.specialWallets || []).find(w => w.id === walletId);
+        if (!wallet) return;
+        const cleanAmount = Number(amount) || 0;
+        if (cleanAmount <= 0) {
+          showToast('يرجى إدخال مبلغ صحيح لوضعه في المحفظة', 'error');
+          return;
+        }
+        const dStr = dateStr || getTodayISO();
+        const deductSource = wallet.deductFrom === 'shop' ? 'shop' : 'pocket';
+        const txId = 'swtx_' + Date.now() + '_' + Math.floor(Math.random() * 1000);
+        const expId = 'exp_sw_' + Date.now() + '_' + Math.floor(Math.random() * 1000);
+
+        const expTitle = `محفظة (${wallet.name})${noteStr ? ' — ' + noteStr : ''}`;
+
+        state.expenses.push({
+          id: expId,
+          title: expTitle,
+          amount: cleanAmount,
+          date: dStr,
+          deductFrom: deductSource,
+          walletId: wallet.id,
+          walletTxId: txId
+        });
+
+        if (!Array.isArray(wallet.transactions)) wallet.transactions = [];
+        wallet.transactions.push({
+          id: txId,
+          amount: cleanAmount,
+          date: dStr,
+          note: noteStr || '',
+          deductFrom: deductSource,
+          linkedExpenseId: expId,
+          settled: false
+        });
+
+        if (deductSource === 'shop') {
+          syncDailyShareForDate(dStr);
+        }
+
+        saveState();
+        renderAll();
+        playVipSound('cash');
+
+        const st = getWalletStats(wallet);
+        if (st.isCompleted) {
+          launchVipConfetti();
+          showToast(`🎉 مبروك! اكتمل المبلغ المطلوب في محفظة (${wallet.name}) بالكامل (${formatCurrency(st.savedAmount)})!`);
+        } else {
+          showToast(
+            deductSource === 'shop'
+              ? `تم وضع ${formatCurrency(cleanAmount)} في (${wallet.name}) وخصمها من ربح يوم ${dStr}`
+              : `تم وضع ${formatCurrency(cleanAmount)} في (${wallet.name}) وخصمها من جيبك`
+          );
+        }
+      }
+
+      function createPresetSpecialWallet(presetKey) {
+        if (!Array.isArray(state.specialWallets)) state.specialWallets = [];
+        if (presetKey === 'rent') {
+          const newW = {
+            id: 'sw_' + Date.now(),
+            name: 'إيجار الشقة',
+            targetAmount: 100000,
+            deductFrom: 'pocket',
+            note: 'تجميع قسط إيجار السكن (ينخصم من جيبي)',
+            createdAt: getTodayISO(),
+            transactions: []
+          };
+          state.specialWallets.push(newW);
+          saveState();
+          renderAll();
+          playVipSound('cash');
+          showToast('تم إنشاء محفظة "إيجار الشقة" (المطلوب: 100,000 د.ع — تنخصم من جيبي) ✓');
+        } else if (presetKey === 'generator') {
+          const newW = {
+            id: 'sw_' + Date.now(),
+            name: 'مولدة ووطنية المحل',
+            targetAmount: 80000,
+            deductFrom: 'shop',
+            note: 'تجميع مبلغ المولدة والوطني الشهري (ينخصم من ربح اليوم للمحل)',
+            createdAt: getTodayISO(),
+            transactions: []
+          };
+          state.specialWallets.push(newW);
+          saveState();
+          renderAll();
+          playVipSound('cash');
+          showToast('تم إنشاء محفظة "مولدة ووطنية المحل" (تنخصم من ربح اليوم للمحل) ✓');
+        }
+      }
+
+      // ==========================================
+      // SPARE PARTS PRICE DIRECTORY ENGINE (قسم أسعار قطع الغيار)
+      // ==========================================
+      function getUnifiedPartsCatalogList() {
+        const list = [];
+
+        // 1. Automatically extract all spare parts recorded across all devices
+        state.devices.forEach(dev => {
+          if (!dev.needsParts) return;
+          const items = getDevicePartsItems(dev);
+          items.forEach((it, idx) => {
+            const wObj = state.wholesalers.find(w => w.id === it.wholesalerId);
+            const wName = wObj ? wObj.name : 'غير محدد';
+            list.push({
+              uid: `devpart_${dev.id}_${it.itemId || idx}`,
+              source: 'device',
+              deviceId: dev.id,
+              partItemId: it.itemId || `pi_${dev.id}_${idx}`,
+              model: (dev.model || '').trim(),
+              partName: (it.partName || 'قطعة غيار').trim(),
+              cost: Number(it.cost) || 0,
+              repairPrice: Number(dev.repairPrice) || 0,
+              netProfit: Number(dev.netProfit) || 0,
+              fault: dev.fault || '',
+              wholesalerId: it.wholesalerId || '',
+              wholesalerName: wName,
+              payType: it.payType === 'debt' ? 'debt' : 'cash',
+              debtSettled: Boolean(it.debtSettled),
+              note: dev.fault ? `عطل الجهاز: ${dev.fault}` : '',
+              date: dev.date || ''
+            });
+          });
+        });
+
+        // 2. Include manually added spare part prices from state.partsCatalog
+        if (Array.isArray(state.partsCatalog)) {
+          state.partsCatalog.forEach(cat => {
+            const wObj = state.wholesalers.find(w => w.id === cat.wholesalerId);
+            const wName = wObj ? wObj.name : (cat.wholesalerName || 'غير محدد');
+            list.push({
+              uid: `manualpart_${cat.id}`,
+              source: 'manual',
+              catalogId: cat.id,
+              model: (cat.model || '').trim(),
+              partName: (cat.partName || 'قطعة غيار').trim(),
+              cost: Number(cat.cost) || 0,
+              repairPrice: 0,
+              netProfit: 0,
+              fault: '',
+              wholesalerId: cat.wholesalerId || '',
+              wholesalerName: wName,
+              payType: cat.payType || 'cash',
+              debtSettled: true,
+              note: cat.note || '',
+              date: cat.date || ''
+            });
+          });
+        }
+
+        return list.sort((a, b) => (b.date + b.uid).localeCompare(a.date + a.uid));
+      }
+
+      function populateCatalogWholesalerSelects() {
+        const formSelect = document.getElementById('catalogWholesalerSelect');
+        const filterSelect = document.getElementById('partsCatalogWholesalerFilter');
+        if (formSelect) {
+          const cur = formSelect.value;
+          formSelect.innerHTML = '<option value="">-- اختر المركز --</option>' +
+            state.wholesalers.map(w => `<option value="${escapeHtml(w.id)}">${escapeHtml(w.name)}</option>`).join('');
+          if (cur && state.wholesalers.some(w => w.id === cur)) {
+            formSelect.value = cur;
+          } else if (state.wholesalers.length > 0 && !cur) {
+            formSelect.value = state.wholesalers[0].id;
+          }
+        }
+        if (filterSelect) {
+          const curF = filterSelect.value || 'all';
+          filterSelect.innerHTML = '<option value="all">كل مراكز الجملة</option>' +
+            state.wholesalers.map(w => `<option value="${escapeHtml(w.id)}">${escapeHtml(w.name)}</option>`).join('');
+          if (curF === 'all' || state.wholesalers.some(w => w.id === curF)) {
+            filterSelect.value = curF;
+          }
+        }
+      }
+
+      function renderSmartPriceHintInNewDevice() {
+        const hintBox = document.getElementById('smartPartsPriceHintBox');
+        if (!hintBox) return;
+        const modelQuery = (document.getElementById('deviceModel').value || '').trim().toLowerCase();
+        if (!currentNeedsParts || modelQuery.length < 2) {
+          hintBox.classList.add('hidden');
+          return;
+        }
+        const allParts = getUnifiedPartsCatalogList();
+        const matches = allParts.filter(p => p.model.toLowerCase().includes(modelQuery));
+        if (matches.length === 0) {
+          hintBox.classList.add('hidden');
+          return;
+        }
+        const uniqueMap = {};
+        matches.forEach(m => {
+          const key = `${m.model}_${m.partName}_${m.wholesalerId}`;
+          if (!uniqueMap[key]) uniqueMap[key] = m;
+        });
+        const topMatches = Object.values(uniqueMap).slice(0, 4);
+        hintBox.innerHTML = `
+          <div class="font-extrabold text-amber-950 flex items-center gap-1.5">
+            <span>💡 أسعار مسجلة سابقاً في قسم (أسعار قطع الغيار) لهذا الجهاز:</span>
+          </div>
+          <div class="flex flex-wrap gap-1.5">
+            ${topMatches.map(m => `
+              <button type="button" data-apply-hint-part="${escapeHtml(m.partName)}" data-apply-hint-cost="${m.cost}" data-apply-hint-wholesaler="${escapeHtml(m.wholesalerId)}" class="bg-white hover:bg-amber-100 border border-amber-300 rounded-lg px-2.5 py-1 text-[11px] font-bold text-slate-800 transition flex items-center gap-1">
+                <span>${escapeHtml(m.partName)} (${escapeHtml(m.model)}):</span>
+                <strong class="text-rose-700">${formatCurrency(m.cost)}</strong>
+                <span class="text-indigo-700">من ${escapeHtml(m.wholesalerName)}</span>
+                <span class="text-emerald-700 underline mr-1">تطبيق تلقائي ✓</span>
+              </button>
+            `).join('')}
+          </div>
+        `;
+        hintBox.classList.remove('hidden');
+      }
+
+      function renderPartsCatalogSection() {
+        populateCatalogWholesalerSelects();
+        const allItems = getUnifiedPartsCatalogList();
+
+        const sidebarBadge = document.getElementById('sidebarPartsCountBadge');
+        if (sidebarBadge) sidebarBadge.textContent = String(allItems.length);
+
+        const totalCost = allItems.reduce((s, it) => s + (Number(it.cost) || 0), 0);
+        const uniqueModels = new Set(allItems.map(it => it.model.toLowerCase())).size;
+
+        const byCenter = {};
+        allItems.forEach(it => {
+          const cName = it.wholesalerName || 'غير محدد';
+          if (!byCenter[cName]) byCenter[cName] = { count: 0, total: 0 };
+          byCenter[cName].count += 1;
+          byCenter[cName].total += Number(it.cost) || 0;
+        });
+        const topCenterEntry = Object.entries(byCenter).sort((a, b) => b[1].count - a[1].count)[0];
+
+        const countEl = document.getElementById('partsCatalogTotalCount');
+        const modelsEl = document.getElementById('partsCatalogModelsCount');
+        const costEl = document.getElementById('partsCatalogTotalCost');
+        const topWEl = document.getElementById('partsCatalogTopWholesaler');
+        const topWSubEl = document.getElementById('partsCatalogTopWholesalerSub');
+
+        if (countEl) countEl.textContent = `${allItems.length} قطعة مسجلة`;
+        if (modelsEl) modelsEl.textContent = `لـ ${uniqueModels} نوع موبايل مختلف`;
+        if (costEl) costEl.textContent = formatCurrency(totalCost);
+        if (topWEl) {
+          if (topCenterEntry) {
+            topWEl.textContent = topCenterEntry[0];
+            if (topWSubEl) topWSubEl.textContent = `${topCenterEntry[1].count} قطعة بإجمالي ${formatCurrency(topCenterEntry[1].total)}`;
+          } else {
+            topWEl.textContent = '—';
+            if (topWSubEl) topWSubEl.textContent = 'لا توجد مشتريات بعد';
+          }
+        }
+
+        const searchQ = (document.getElementById('partsCatalogSearchInput')?.value || '').trim().toLowerCase();
+        const typeFilter = document.getElementById('partsCatalogTypeFilter')?.value || 'all';
+        const wFilter = document.getElementById('partsCatalogWholesalerFilter')?.value || 'all';
+
+        const filtered = allItems.filter(it => {
+          if (wFilter !== 'all' && it.wholesalerId !== wFilter) return false;
+          if (typeFilter !== 'all') {
+            const standardTypes = ['شاشة', 'بطارية', 'ظهر', 'شاصي', 'بورد شحن'];
+            if (typeFilter === 'other') {
+              if (standardTypes.some(t => it.partName.includes(t))) return false;
+            } else {
+              if (!it.partName.includes(typeFilter)) return false;
+            }
+          }
+          if (searchQ) {
+            const hay = `${it.model} ${it.partName} ${it.wholesalerName} ${it.note} ${it.date}`.toLowerCase();
+            if (!hay.includes(searchQ)) return false;
+          }
+          return true;
+        });
+
+        const container = document.getElementById('partsCatalogListContainer');
+        if (!container) return;
+
+        if (filtered.length === 0) {
+          container.innerHTML = `
+            <div class="text-center py-7 bg-slate-50 rounded-2xl border border-dashed border-slate-200 text-slate-400 text-xs sm:text-sm">
+              لا توجد قطع غيار مطابقة للبحث حالياً. أي قطعة غيار تسجلها في قسم (جهاز جديد) أو من النموذج أعلاه ستظهر هنا فوراً مع سعرها والمركز.
+            </div>
+          `;
+          return;
+        }
+
+        if (partsCatalogViewMode === 'grouped') {
+          const groups = {};
+          filtered.forEach(it => {
+            const key = `${it.model.toLowerCase()}__${it.partName.toLowerCase()}`;
+            if (!groups[key]) {
+              groups[key] = {
+                model: it.model,
+                partName: it.partName,
+                latestCost: it.cost,
+                minCost: it.cost,
+                maxCost: it.cost,
+                latestDate: it.date,
+                latestWholesaler: it.wholesalerName,
+                count: 0,
+                centers: new Set()
+              };
+            }
+            const g = groups[key];
+            g.count += 1;
+            g.minCost = Math.min(g.minCost, it.cost);
+            g.maxCost = Math.max(g.maxCost, it.cost);
+            if (it.wholesalerName) g.centers.add(it.wholesalerName);
+          });
+
+          const groupArr = Object.values(groups);
+          container.innerHTML = `
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+              ${groupArr.map(g => `
+                <div class="p-3.5 rounded-2xl border border-slate-200 bg-slate-50/70 flex items-center justify-between gap-3 shadow-sm">
+                  <div class="space-y-1 min-w-0">
+                    <div class="flex flex-wrap items-center gap-1.5">
+                      <span class="px-2.5 py-0.5 rounded-lg bg-indigo-600 text-white font-extrabold text-xs">${escapeHtml(g.partName)}</span>
+                      <span class="font-extrabold text-sm text-slate-900">${escapeHtml(g.model)}</span>
+                    </div>
+                    <p class="text-xs text-slate-600 font-semibold">
+                      منين جايبها: <strong class="text-indigo-700">${escapeHtml(Array.from(g.centers).join(' ، '))}</strong>
+                    </p>
+                    <p class="text-[11px] text-slate-400">آخر شراء: ${escapeHtml(g.latestDate)} | عدد المرات: ${g.count}</p>
+                  </div>
+                  <div class="text-left shrink-0">
+                    <span class="block text-[10px] text-slate-400 font-bold">آخر سعر شراء</span>
+                    <span class="money-blur-target text-base sm:text-lg font-extrabold text-rose-700">${formatCurrency(g.latestCost)}</span>
+                    ${g.minCost !== g.maxCost ? `<span class="block text-[10px] text-slate-500">بين ${formatCurrency(g.minCost)} و ${formatCurrency(g.maxCost)}</span>` : ''}
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          `;
+          return;
+        }
+
+        // Default: Detailed chronological list of every spare part
+        container.innerHTML = filtered.map(it => {
+          const isFromDevice = it.source === 'device';
+          const payBadge = it.payType === 'cash'
+            ? `<span class="text-[10px] px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 font-bold">شراء نقد</span>`
+            : `<span class="text-[10px] px-2 py-0.5 rounded-md ${it.debtSettled ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-rose-100 text-rose-800'} font-bold">${it.debtSettled ? 'بالدين (مسدد ✓)' : 'بالدين (غير مسدد)'}</span>`;
+
+          return `
+            <div class="p-3 sm:p-3.5 rounded-xl border border-slate-200 hover:border-indigo-300 bg-white transition flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 shadow-sm">
+              <div class="space-y-1 flex-1 min-w-0">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="px-2.5 py-0.5 rounded-lg bg-indigo-600 text-white font-extrabold text-xs">${escapeHtml(it.partName)}</span>
+                  <span class="font-extrabold text-slate-900 text-sm">${escapeHtml(it.model)}</span>
+                  <span class="text-xs px-2.5 py-0.5 rounded-lg bg-amber-50 border border-amber-200 text-amber-900 font-extrabold">
+                    🏪 المركز: ${escapeHtml(it.wholesalerName)}
+                  </span>
+                  ${payBadge}
+                  <span class="text-[11px] text-slate-400 font-semibold">${escapeHtml(it.date)}</span>
+                </div>
+                <div class="flex flex-wrap items-center gap-3 text-xs text-slate-600">
+                  <span>سعر القطعة علينا: <strong class="money-blur-target text-rose-700 font-extrabold">${formatCurrency(it.cost)}</strong></span>
+                  ${isFromDevice && it.repairPrice > 0 ? `
+                    <span class="text-slate-300">|</span>
+                    <span>سعر التصليح للزبون: <strong class="money-blur-target text-slate-800">${formatCurrency(it.repairPrice)}</strong></span>
+                    <span class="text-slate-300">|</span>
+                    <span>صافي الجهاز: <strong class="money-blur-target text-emerald-700">${formatCurrency(it.netProfit)}</strong></span>
+                  ` : ''}
+                  ${it.note ? `<span class="text-slate-400">(${escapeHtml(it.note)})</span>` : ''}
+                </div>
+              </div>
+
+              <div class="flex items-center justify-between sm:justify-end gap-2 pt-2 sm:pt-0 border-t sm:border-t-0 border-slate-100 shrink-0">
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded-md ${isFromDevice ? 'bg-indigo-50 text-indigo-700' : 'bg-purple-50 text-purple-700'}">
+                  ${isFromDevice ? 'تلقائي من الأجهزة' : 'مضاف لدليل الأسعار'}
+                </span>
+                ${isFromDevice ? `
+                  <button type="button" data-jump-edit-device-part="${escapeHtml(it.deviceId)}" class="text-xs bg-slate-100 hover:bg-indigo-50 text-slate-700 hover:text-indigo-700 font-bold px-2.5 py-1.5 rounded-lg transition">
+                    تعديل الجهاز
+                  </button>
+                ` : `
+                  <button type="button" data-edit-manual-catalog="${escapeHtml(it.catalogId)}" class="text-xs bg-slate-100 hover:bg-indigo-50 text-slate-700 hover:text-indigo-700 font-bold px-2.5 py-1.5 rounded-lg transition">
+                    تعديل
+                  </button>
+                  <button type="button" data-delete-manual-catalog="${escapeHtml(it.catalogId)}" class="text-xs bg-slate-100 hover:bg-rose-50 text-slate-600 hover:text-rose-600 font-bold px-2.5 py-1.5 rounded-lg transition">
+                    حذف
+                  </button>
+                `}
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      function openPartsCatalogPdfReport() {
+        const allItems = getUnifiedPartsCatalogList();
+        const issueDateDMY = getIssueDateDMY();
+        const totalCost = allItems.reduce((s, it) => s + (Number(it.cost) || 0), 0);
+
+        const rowsHtml = allItems.length === 0
+          ? `<tr><td colspan="6" style="text-align:center;padding:16px;color:#64748b;">لا توجد قطع غيار مسجلة بعد</td></tr>`
+          : allItems.map((it, i) => `
+              <tr>
+                <td style="padding:8px;border-bottom:1px solid #e2e8f0;">${i + 1}</td>
+                <td style="padding:8px;border-bottom:1px solid #e2e8f0;font-weight:800;">${escapeHtml(it.model)}</td>
+                <td style="padding:8px;border-bottom:1px solid #e2e8f0;font-weight:700;color:#4338ca;">${escapeHtml(it.partName)}</td>
+                <td style="padding:8px;border-bottom:1px solid #e2e8f0;font-weight:800;color:#be123c;">${formatCurrency(it.cost)}</td>
+                <td style="padding:8px;border-bottom:1px solid #e2e8f0;font-weight:700;">${escapeHtml(it.wholesalerName)}</td>
+                <td style="padding:8px;border-bottom:1px solid #e2e8f0;">${escapeHtml(it.date)}</td>
+              </tr>
+            `).join('');
+
+        const innerBody = `
+          <div style="font-family:'Cairo','Tajawal',sans-serif;direction:rtl;color:#0f172a;">
+            <div style="background:#1e3a8a;color:#ffffff;padding:16px 20px;border-radius:12px;margin-bottom:16px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+                <h2 style="margin:0;font-size:20px;font-weight:800;">دليل وكشف أسعار قطع الغيار ومصادر شرائها</h2>
+                <span style="background:rgba(255,255,255,0.2);padding:4px 10px;border-radius:8px;font-size:12px;font-weight:700;">تاريخ الإصدار: ${escapeHtml(issueDateDMY)}</span>
+              </div>
+              <p style="margin:6px 0 0 0;font-size:13px;color:#e2e8f0;">إجمالي القطع المسجلة: ${allItems.length} قطعة &nbsp;|&nbsp; مجموع تكلفة الشراء: ${formatCurrency(totalCost)}</p>
+            </div>
+            <table style="width:100%;border-collapse:collapse;font-size:13px;text-align:right;">
+              <thead>
+                <tr style="border-bottom:2px solid #1e3a8a;color:#1e3a8a;background:#f8fafc;">
+                  <th style="padding:8px;">#</th>
+                  <th style="padding:8px;">نوع الموبايل</th>
+                  <th style="padding:8px;">نوع القطعة</th>
+                  <th style="padding:8px;">سعر الشراء</th>
+                  <th style="padding:8px;">منين جايبها (مركز الجملة)</th>
+                  <th style="padding:8px;">التاريخ</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${rowsHtml}
+              </tbody>
+            </table>
+          </div>
+        `;
+
+        const reportHtml = wrapWithDateWatermark(innerBody, issueDateDMY);
+        lastGeneratedReportHtml = reportHtml;
+        lastGeneratedReportTitle = 'دليل-أسعار-قطع-الغيار';
+        document.getElementById('pdfReportContentArea').innerHTML = reportHtml;
+        document.getElementById('pdfReportModal').classList.remove('hidden');
+      }
+
+      // ==========================================
       // DRAGGABLE FLOATING SQUARE WIDGET ENGINE
       // ==========================================
       function initFloatingWidgetDrag() {
@@ -5279,8 +6229,11 @@
         renderUnapprovedAlerts();
         renderDevicesList();
         renderWholesalersSection();
+        renderPartsCatalogSection();
         renderProfitsSection();
         renderPocketSection();
+        renderSpecialWalletsSection();
+        renderSmartPriceHintInNewDevice();
       }
 
       // ==========================================
@@ -6564,6 +7517,12 @@
           if (delExp) {
             const id = delExp.getAttribute('data-delete-expense');
             const exp = state.expenses.find(ex => ex.id === id);
+            if (exp && exp.walletId && Array.isArray(state.specialWallets)) {
+              const w = state.specialWallets.find(sw => sw.id === exp.walletId);
+              if (w && Array.isArray(w.transactions)) {
+                w.transactions = w.transactions.filter(t => t.linkedExpenseId !== id && t.id !== exp.walletTxId);
+              }
+            }
             state.expenses = state.expenses.filter(ex => ex.id !== id);
             if (exp) syncDailyShareForDate(exp.date);
             saveState();
@@ -6822,6 +7781,387 @@
 
         document.getElementById('sendTestReminder1130Btn').addEventListener('click', () => {
           send1130UnapprovedReminderToTelegram(getTodayISO(), true);
+        });
+
+        // ==========================================
+        // SPECIAL WALLETS EVENTS (Settings + Pocket)
+        // ==========================================
+        document.getElementById('walletSourcePocketBtn').addEventListener('click', () => {
+          setWalletConfigSourceType('pocket');
+          playVipSound('click');
+        });
+        document.getElementById('walletSourceShopBtn').addEventListener('click', () => {
+          setWalletConfigSourceType('shop');
+          playVipSound('click');
+        });
+
+        document.getElementById('createPresetRentWalletBtn').addEventListener('click', () => {
+          createPresetSpecialWallet('rent');
+        });
+        document.getElementById('createPresetGeneratorWalletBtn').addEventListener('click', () => {
+          createPresetSpecialWallet('generator');
+        });
+
+        document.getElementById('jumpToWalletsSettingsBtn').addEventListener('click', () => {
+          switchTab('tab-settings');
+          setTimeout(() => {
+            const card = document.getElementById('specialWalletsSettingsCard');
+            if (card) card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            document.getElementById('specialWalletNameInput')?.focus();
+          }, 120);
+        });
+
+        document.getElementById('cancelEditSpecialWalletBtn').addEventListener('click', resetSpecialWalletConfigForm);
+
+        document.getElementById('specialWalletConfigForm').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const editId = document.getElementById('editingSpecialWalletId').value;
+          const name = document.getElementById('specialWalletNameInput').value.trim();
+          const targetAmount = Number(document.getElementById('specialWalletTargetInput').value) || 0;
+          const note = document.getElementById('specialWalletNoteInput').value.trim();
+
+          if (!name || targetAmount <= 0) {
+            showToast('يرجى كتابة اسم المحفظة الخاصة والمبلغ المطلوب', 'error');
+            return;
+          }
+
+          if (!Array.isArray(state.specialWallets)) state.specialWallets = [];
+
+          if (editId) {
+            const w = state.specialWallets.find(item => item.id === editId);
+            if (w) {
+              w.name = name;
+              w.targetAmount = targetAmount;
+              w.note = note;
+              w.deductFrom = currentWalletSourceType;
+
+              // Update active linked expenses to match new source/name
+              const affectedDates = new Set();
+              if (Array.isArray(w.transactions)) {
+                w.transactions.forEach(tx => {
+                  if (!tx.settled) {
+                    tx.deductFrom = currentWalletSourceType;
+                    const linkedExp = state.expenses.find(ex => ex.id === tx.linkedExpenseId || ex.walletTxId === tx.id);
+                    if (linkedExp) {
+                      affectedDates.add(linkedExp.date);
+                      linkedExp.deductFrom = currentWalletSourceType;
+                      linkedExp.title = `محفظة (${name})${tx.note ? ' — ' + tx.note : ''}`;
+                    }
+                  }
+                });
+              }
+              affectedDates.forEach(dStr => syncDailyShareForDate(dStr));
+              saveState();
+              resetSpecialWalletConfigForm();
+              renderAll();
+              playVipSound('cash');
+              showToast(`تم تحديث إعدادات المحفظة الخاصة "${name}" بنجاح ✓`);
+              return;
+            }
+          }
+
+          state.specialWallets.push({
+            id: 'sw_' + Date.now(),
+            name,
+            targetAmount,
+            deductFrom: currentWalletSourceType,
+            note,
+            createdAt: getTodayISO(),
+            transactions: []
+          });
+
+          saveState();
+          resetSpecialWalletConfigForm();
+          renderAll();
+          playVipSound('cash');
+          showToast(`تم إنشاء المحفظة الخاصة "${name}" بنجاح ✓`);
+        });
+
+        // Delegation for Special Wallet Cards in both Pocket and Settings
+        ['pocketSpecialWalletsGrid', 'settingsSpecialWalletsList'].forEach(gridId => {
+          const gridEl = document.getElementById(gridId);
+          if (!gridEl) return;
+
+          gridEl.addEventListener('click', (e) => {
+            const quickPresetBtn = e.target.closest('[data-quick-create-wallet]');
+            if (quickPresetBtn) {
+              createPresetSpecialWallet(quickPresetBtn.getAttribute('data-quick-create-wallet'));
+              return;
+            }
+
+            const quickAddBtn = e.target.closest('[data-wallet-quick-add]');
+            if (quickAddBtn) {
+              const wId = quickAddBtn.getAttribute('data-wallet-quick-add');
+              const prefix = quickAddBtn.getAttribute('data-context-prefix');
+              const addVal = Number(quickAddBtn.getAttribute('data-val')) || 0;
+              const inp = document.getElementById(`${prefix}_amt_${wId}`);
+              if (inp) {
+                inp.value = (Number(inp.value) || 0) + addVal;
+                playVipSound('click');
+              }
+              return;
+            }
+
+            const depBtn = e.target.closest('[data-deposit-wallet-btn]');
+            if (depBtn) {
+              const wId = depBtn.getAttribute('data-deposit-wallet-btn');
+              const prefix = depBtn.getAttribute('data-context-prefix');
+              const amtInp = document.getElementById(`${prefix}_amt_${wId}`);
+              const noteInp = document.getElementById(`${prefix}_note_${wId}`);
+              const dateInp = document.getElementById(`${prefix}_date_${wId}`);
+              const amt = amtInp ? Number(amtInp.value) : 0;
+              const note = noteInp ? noteInp.value.trim() : '';
+              const dStr = (dateInp && dateInp.value) ? dateInp.value : getTodayISO();
+              depositIntoSpecialWallet(wId, amt, dStr, note);
+              return;
+            }
+
+            const delTxBtn = e.target.closest('[data-delete-wallet-tx]');
+            if (delTxBtn) {
+              const txId = delTxBtn.getAttribute('data-delete-wallet-tx');
+              const wId = delTxBtn.getAttribute('data-wallet-id');
+              const w = (state.specialWallets || []).find(item => item.id === wId);
+              if (!w || !Array.isArray(w.transactions)) return;
+              const tx = w.transactions.find(t => t.id === txId);
+              w.transactions = w.transactions.filter(t => t.id !== txId);
+              if (tx) {
+                state.expenses = state.expenses.filter(ex => ex.id !== tx.linkedExpenseId && ex.walletTxId !== txId);
+                if (tx.deductFrom === 'shop') syncDailyShareForDate(tx.date);
+              }
+              saveState();
+              renderAll();
+              showToast('تم استرجاع المبلغ من المحفظة وإعادته لحسابك بنجاح', 'info');
+              return;
+            }
+
+            const settleBtn = e.target.closest('[data-settle-special-wallet]');
+            if (settleBtn) {
+              const wId = settleBtn.getAttribute('data-settle-special-wallet');
+              const w = (state.specialWallets || []).find(item => item.id === wId);
+              if (!w) return;
+              openConfirmModal(
+                `تسديد وتصفير عداد (${w.name})`,
+                `هل قمت بتسديد المبلغ المجموع في محفظة "${w.name}" وتريد تصفير عداد المحفظة للبدء بدورة جديدة؟ (ستبقى المبالغ المخصومة سابقاً محفوظة في سجلاتك دون أي خلل).`,
+                () => {
+                  if (Array.isArray(w.transactions)) {
+                    w.transactions.forEach(t => { t.settled = true; });
+                  }
+                  saveState();
+                  renderAll();
+                  playVipSound('cash');
+                  showToast(`تم تسديد وتصفير عداد محفظة "${w.name}" للبدء بدورة جديدة ✓`);
+                }
+              );
+              return;
+            }
+
+            const editWBtn = e.target.closest('[data-edit-special-wallet]');
+            if (editWBtn) {
+              const wId = editWBtn.getAttribute('data-edit-special-wallet');
+              const w = (state.specialWallets || []).find(item => item.id === wId);
+              if (!w) return;
+              switchTab('tab-settings');
+              setTimeout(() => {
+                document.getElementById('editingSpecialWalletId').value = w.id;
+                document.getElementById('specialWalletNameInput').value = w.name;
+                document.getElementById('specialWalletTargetInput').value = w.targetAmount;
+                document.getElementById('specialWalletNoteInput').value = w.note || '';
+                document.getElementById('specialWalletFormTitle').textContent = `تعديل إعدادات محفظة: ${w.name}`;
+                document.getElementById('cancelEditSpecialWalletBtn').classList.remove('hidden');
+                setWalletConfigSourceType(w.deductFrom || 'pocket');
+                const formEl = document.getElementById('specialWalletConfigForm');
+                if (formEl) formEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                document.getElementById('specialWalletNameInput').focus();
+              }, 120);
+              return;
+            }
+
+            const delWBtn = e.target.closest('[data-delete-special-wallet]');
+            if (delWBtn) {
+              const wId = delWBtn.getAttribute('data-delete-special-wallet');
+              const w = (state.specialWallets || []).find(item => item.id === wId);
+              if (!w) return;
+              openConfirmModal(
+                'حذف المحفظة الخاصة',
+                `هل أنت متأكد من حذف محفظة "${w.name}"؟ سيتم استرجاع المبالغ غير المسددة فيها إلى حسابها الأصلي.`,
+                () => {
+                  const affectedDates = new Set();
+                  if (Array.isArray(w.transactions)) {
+                    w.transactions.filter(t => !t.settled).forEach(t => {
+                      if (t.deductFrom === 'shop') affectedDates.add(t.date);
+                      state.expenses = state.expenses.filter(ex => ex.id !== t.linkedExpenseId && ex.walletTxId !== t.id);
+                    });
+                  }
+                  state.specialWallets = state.specialWallets.filter(item => item.id !== wId);
+                  affectedDates.forEach(dStr => syncDailyShareForDate(dStr));
+                  saveState();
+                  renderAll();
+                  showToast(`تم حذف المحفظة الخاصة "${w.name}"`, 'info');
+                }
+              );
+            }
+          });
+        });
+
+        // ==========================================
+        // SPARE PARTS PRICE DIRECTORY EVENTS
+        // ==========================================
+        document.getElementById('deviceModel').addEventListener('input', renderSmartPriceHintInNewDevice);
+
+        document.getElementById('smartPartsPriceHintBox').addEventListener('click', (e) => {
+          const hintBtn = e.target.closest('[data-apply-hint-part]');
+          if (!hintBtn) return;
+          const partName = hintBtn.getAttribute('data-apply-hint-part');
+          const costVal = Number(hintBtn.getAttribute('data-apply-hint-cost')) || 0;
+          const wId = hintBtn.getAttribute('data-apply-hint-wholesaler') || '';
+
+          const standard = ['شاشة', 'بطارية', 'شاصي', 'ظهر', 'بورد شحن'];
+          const chipKey = standard.includes(partName) ? partName : 'غير ذلك';
+          if (chipKey === 'غير ذلك') {
+            document.getElementById('customPartName').value = partName;
+          }
+          selectedPartsSet.add(chipKey);
+          const cfg = ensurePartConfigEntry(chipKey);
+          cfg.cost = costVal;
+          if (wId) cfg.wholesalerId = wId;
+          renderPartChips();
+          playVipSound('click');
+          showToast(`تم تطبيق سعر (${partName}: ${formatCurrency(costVal)}) تلقائياً ✓`);
+        });
+
+        document.getElementById('addManualPartCatalogForm').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const editId = document.getElementById('editingCatalogPartId').value;
+          const model = document.getElementById('catalogDeviceModelInput').value.trim();
+          const partName = document.getElementById('catalogPartNameInput').value.trim();
+          const cost = Number(document.getElementById('catalogPartCostInput').value) || 0;
+          const wholesalerId = document.getElementById('catalogWholesalerSelect').value;
+          const note = document.getElementById('catalogNoteInput').value.trim();
+
+          if (!model || !partName) {
+            showToast('يرجى كتابة اسم الموبايل ونوع القطعة', 'error');
+            return;
+          }
+          if (!wholesalerId) {
+            showToast('يرجى اختيار مركز الجملة الذي اشتريت منه القطعة', 'error');
+            return;
+          }
+
+          if (!Array.isArray(state.partsCatalog)) state.partsCatalog = [];
+          const wObj = state.wholesalers.find(w => w.id === wholesalerId);
+          const wholesalerName = wObj ? wObj.name : '';
+
+          if (editId) {
+            const item = state.partsCatalog.find(c => c.id === editId);
+            if (item) {
+              item.model = model;
+              item.partName = partName;
+              item.cost = cost;
+              item.wholesalerId = wholesalerId;
+              item.wholesalerName = wholesalerName;
+              item.note = note;
+              saveState();
+              document.getElementById('editingCatalogPartId').value = '';
+              document.getElementById('catalogFormHeading').textContent = 'إضافة قطعة غيار وسعرها مباشرة إلى الدليل';
+              document.getElementById('cancelEditCatalogPartBtn').classList.add('hidden');
+              document.getElementById('catalogDeviceModelInput').value = '';
+              document.getElementById('catalogPartNameInput').value = '';
+              document.getElementById('catalogPartCostInput').value = '';
+              document.getElementById('catalogNoteInput').value = '';
+              renderAll();
+              playVipSound('cash');
+              showToast('تم تحديث سعر وتفاصيل القطعة في الدليل ✓');
+              return;
+            }
+          }
+
+          state.partsCatalog.push({
+            id: 'cat_' + Date.now(),
+            model,
+            partName,
+            cost,
+            wholesalerId,
+            wholesalerName,
+            note,
+            date: getTodayISO()
+          });
+
+          saveState();
+          document.getElementById('catalogDeviceModelInput').value = '';
+          document.getElementById('catalogPartNameInput').value = '';
+          document.getElementById('catalogPartCostInput').value = '';
+          document.getElementById('catalogNoteInput').value = '';
+          renderAll();
+          playVipSound('cash');
+          showToast(`تم حفظ سعر (${partName} - ${model}) في قسم أسعار قطع الغيار ✓`);
+        });
+
+        document.getElementById('cancelEditCatalogPartBtn').addEventListener('click', () => {
+          document.getElementById('editingCatalogPartId').value = '';
+          document.getElementById('catalogFormHeading').textContent = 'إضافة قطعة غيار وسعرها مباشرة إلى الدليل';
+          document.getElementById('cancelEditCatalogPartBtn').classList.add('hidden');
+          document.getElementById('catalogDeviceModelInput').value = '';
+          document.getElementById('catalogPartNameInput').value = '';
+          document.getElementById('catalogPartCostInput').value = '';
+          document.getElementById('catalogNoteInput').value = '';
+        });
+
+        document.getElementById('partsViewAllBtn').addEventListener('click', () => {
+          partsCatalogViewMode = 'all';
+          document.getElementById('partsViewAllBtn').className = 'py-1.5 px-3 rounded-xl font-bold text-xs bg-indigo-600 text-white shadow-sm transition';
+          document.getElementById('partsViewGroupedBtn').className = 'py-1.5 px-3 rounded-xl font-bold text-xs bg-slate-100 text-slate-700 hover:bg-slate-200 transition';
+          renderPartsCatalogSection();
+        });
+
+        document.getElementById('partsViewGroupedBtn').addEventListener('click', () => {
+          partsCatalogViewMode = 'grouped';
+          document.getElementById('partsViewGroupedBtn').className = 'py-1.5 px-3 rounded-xl font-bold text-xs bg-indigo-600 text-white shadow-sm transition';
+          document.getElementById('partsViewAllBtn').className = 'py-1.5 px-3 rounded-xl font-bold text-xs bg-slate-100 text-slate-700 hover:bg-slate-200 transition';
+          renderPartsCatalogSection();
+        });
+
+        document.getElementById('partsCatalogSearchInput').addEventListener('input', renderPartsCatalogSection);
+        document.getElementById('partsCatalogTypeFilter').addEventListener('change', renderPartsCatalogSection);
+        document.getElementById('partsCatalogWholesalerFilter').addEventListener('change', renderPartsCatalogSection);
+        document.getElementById('exportPartsCatalogPdfBtn').addEventListener('click', openPartsCatalogPdfReport);
+
+        document.getElementById('partsCatalogListContainer').addEventListener('click', (e) => {
+          const jumpDevBtn = e.target.closest('[data-jump-edit-device-part]');
+          if (jumpDevBtn) {
+            const devId = jumpDevBtn.getAttribute('data-jump-edit-device-part');
+            switchTab('tab-new-device');
+            setTimeout(() => {
+              const editBtn = document.querySelector(`[data-edit-device="${devId}"]`);
+              if (editBtn) editBtn.click();
+            }, 80);
+            return;
+          }
+
+          const editCatBtn = e.target.closest('[data-edit-manual-catalog]');
+          if (editCatBtn) {
+            const cId = editCatBtn.getAttribute('data-edit-manual-catalog');
+            const item = (state.partsCatalog || []).find(c => c.id === cId);
+            if (!item) return;
+            document.getElementById('editingCatalogPartId').value = item.id;
+            document.getElementById('catalogDeviceModelInput').value = item.model;
+            document.getElementById('catalogPartNameInput').value = item.partName;
+            document.getElementById('catalogPartCostInput').value = item.cost;
+            document.getElementById('catalogWholesalerSelect').value = item.wholesalerId || '';
+            document.getElementById('catalogNoteInput').value = item.note || '';
+            document.getElementById('catalogFormHeading').textContent = `تعديل تسعيرة: ${item.partName} (${item.model})`;
+            document.getElementById('cancelEditCatalogPartBtn').classList.remove('hidden');
+            document.getElementById('addManualPartCatalogForm').scrollIntoView({ behavior: 'smooth', block: 'center' });
+            return;
+          }
+
+          const delCatBtn = e.target.closest('[data-delete-manual-catalog]');
+          if (delCatBtn) {
+            const cId = delCatBtn.getAttribute('data-delete-manual-catalog');
+            state.partsCatalog = (state.partsCatalog || []).filter(c => c.id !== cId);
+            saveState();
+            renderAll();
+            showToast('تم حذف التسعيرة من الدليل', 'info');
+          }
         });
 
         // Reset All Data
