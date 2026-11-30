@@ -6953,8 +6953,8 @@
               break;
             }
             lastErrMsg = json?.error?.message || `خطأ من الخادم (${res.status})`;
-            const isModelRetiredOrMissing = res.status === 404 || /no longer available|not found|deprecated/i.test(lastErrMsg);
-            if (!isModelRetiredOrMissing) {
+            const isRetryableOnNextModel = res.status === 404 || res.status === 503 || res.status === 429 || /no longer available|not found|deprecated|high demand|overloaded|unavailable|quota/i.test(lastErrMsg);
+            if (!isRetryableOnNextModel) {
               throw new Error(lastErrMsg);
             }
           }
