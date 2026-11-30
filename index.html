@@ -724,11 +724,14 @@
 
     <!-- Desktop Navigation Links -->
     <nav class="flex-1 p-3.5 space-y-1.5 overflow-y-auto">
-      <button type="button" data-tab="tab-new-device" class="nav-btn active w-full flex items-center gap-3 px-3.5 py-3 rounded-xl font-bold text-sm text-slate-700 hover:bg-slate-100 transition">
-        <svg width="20" height="20" class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"></path>
-        </svg>
-        <span>جهاز جديد</span>
+      <button type="button" data-tab="tab-new-device" class="nav-btn active w-full flex items-center justify-between px-3.5 py-3 rounded-xl font-bold text-sm text-slate-700 hover:bg-slate-100 transition">
+        <div class="flex items-center gap-3">
+          <svg width="20" height="20" class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"></path>
+          </svg>
+          <span>جهاز جديد</span>
+        </div>
+        <span id="sidebarCustomerOwedBadge" class="money-blur-target text-[10px] px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-extrabold hidden"></span>
       </button>
 
       <button type="button" data-tab="tab-wholesalers" class="nav-btn w-full flex items-center justify-between px-3.5 py-3 rounded-xl font-bold text-sm text-slate-700 hover:bg-slate-100 transition">
@@ -766,6 +769,16 @@
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"></path>
         </svg>
         <span>جيبي</span>
+      </button>
+
+      <button type="button" data-tab="tab-ai-chat" class="nav-btn w-full flex items-center justify-between px-3.5 py-3 rounded-xl font-bold text-sm text-slate-700 hover:bg-slate-100 transition">
+        <div class="flex items-center gap-3">
+          <svg width="20" height="20" class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"></path>
+          </svg>
+          <span>المساعد الذكي AI</span>
+        </div>
+        <span id="sidebarAiStatusDot" class="text-[10px] px-1.5 py-0.5 rounded-full bg-purple-100 text-purple-700 font-extrabold">AI</span>
       </button>
 
       <button type="button" data-tab="tab-settings" class="nav-btn w-full flex items-center gap-3 px-3.5 py-3 rounded-xl font-bold text-sm text-slate-700 hover:bg-slate-100 transition">
@@ -863,6 +876,12 @@
             <label for="deviceDate" class="block text-xs sm:text-sm font-bold text-slate-700 mb-1">تاريخ التصليح</label>
             <input type="date" id="deviceDate" required class="w-full rounded-xl border border-slate-300 bg-slate-50/60 px-3 py-2 text-slate-900 focus:bg-white focus:border-indigo-600 focus:ring-2 focus:ring-indigo-500/20 outline-none transition" />
           </div>
+        </div>
+
+        <!-- اسم الزبون / الهاتف (اختياري لمتابعة الديون) -->
+        <div>
+          <label for="deviceCustomerName" class="block text-xs sm:text-sm font-bold text-slate-700 mb-1">اسم الزبون أو رقم هاتفه (اختياري — مفيد جداً إذا كان الحساب مو واصل أو جزئي)</label>
+          <input type="text" id="deviceCustomerName" placeholder="مثال: علي حسين / أبو كرار / 0770..." class="w-full sm:max-w-md rounded-xl border border-slate-300 bg-slate-50/60 px-3 py-2 text-slate-900 focus:bg-white focus:border-indigo-600 focus:ring-2 focus:ring-indigo-500/20 outline-none transition" />
         </div>
 
         <!-- سؤال: هل يحتاج إلى شراء قطع غيار؟ -->
@@ -1021,6 +1040,35 @@
           </div>
         </div>
 
+        <!-- حالة حساب الزبون (واصل / مو واصل / واصل جزئي) -->
+        <div class="pt-3 border-t border-slate-100 space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <label class="block text-xs sm:text-sm font-extrabold text-slate-800">حالة حساب الزبون (هل دفع المبلغ؟):</label>
+            <span id="customerPayStatusHint" class="text-[11px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-lg">واصل بالكامل ✓</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <button type="button" id="customerPayPaidBtn" class="py-2.5 px-3 rounded-xl font-bold text-xs sm:text-sm border-2 transition flex items-center justify-center gap-1.5 bg-emerald-600 text-white border-emerald-600 shadow-sm">
+              <span>✓ واصل بالكامل</span>
+            </button>
+            <button type="button" id="customerPayUnpaidBtn" class="py-2.5 px-3 rounded-xl font-bold text-xs sm:text-sm border-2 transition flex items-center justify-center gap-1.5 bg-slate-50 text-slate-700 border-slate-200 hover:bg-rose-50 hover:border-rose-300">
+              <span>⏳ مو واصل (دين على الزبون)</span>
+            </button>
+            <button type="button" id="customerPayPartialBtn" class="py-2.5 px-3 rounded-xl font-bold text-xs sm:text-sm border-2 transition flex items-center justify-center gap-1.5 bg-slate-50 text-slate-700 border-slate-200 hover:bg-amber-50 hover:border-amber-300">
+              <span>🌓 واصل جزئي (دفع جزء)</span>
+            </button>
+          </div>
+          <div id="customerPartialPayWrap" class="hidden bg-amber-50/80 border border-amber-200 rounded-xl p-3 grid grid-cols-1 sm:grid-cols-2 gap-3 items-center">
+            <div>
+              <label for="customerPaidAmountInput" class="block text-xs font-bold text-amber-950 mb-1">المبلغ الواصل حالياً من الزبون (د.ع):</label>
+              <input type="number" id="customerPaidAmountInput" min="0" step="any" placeholder="مثال: 10000" class="w-full rounded-xl border border-amber-300 bg-white px-3 py-2 font-extrabold text-slate-900 outline-none focus:border-amber-600" />
+            </div>
+            <div class="bg-white rounded-xl border border-amber-200 p-2.5 text-xs">
+              <span class="block text-slate-500 font-bold">المتبقي بذمة الزبون (أطلبه):</span>
+              <strong id="customerRemainingDebtPreview" class="money-blur-target text-base font-extrabold text-rose-700">0 د.ع</strong>
+            </div>
+          </div>
+        </div>
+
         <!-- أزرار حفظ الجهاز -->
         <div class="flex flex-wrap items-center gap-2.5 pt-1">
           <button type="submit" id="saveDeviceSubmitBtn" class="flex-1 sm:flex-none sm:min-w-[200px] bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] text-white font-extrabold py-3 px-5 rounded-xl shadow-md shadow-indigo-500/20 transition flex items-center justify-center gap-2 text-sm">
@@ -1045,6 +1093,7 @@
               <option value="today">أجهزة اليوم فقط</option>
               <option value="single">يوم محدد (اختيار تاريخ)</option>
               <option value="range">فترة محددة (من .. إلى ..)</option>
+              <option value="unpaid_customers">حسابات الزبائن غير الواصلة (أطلبهم)</option>
               <option value="all">كل الأجهزة المسجلة</option>
             </select>
             <input type="text" id="devicesSearchInput" placeholder="بحث بالموبايل أو العطل..." class="flex-1 sm:w-48 rounded-xl border border-slate-300 bg-slate-50 px-3 py-1.5 text-xs outline-none focus:bg-white focus:border-indigo-600" />
@@ -1077,6 +1126,8 @@
             <span class="font-bold text-slate-700">مجموع التصليح: <strong id="filteredDevicesRevenueText" class="money-blur-target text-slate-900">0 د.ع</strong></span>
             <span class="text-slate-300">|</span>
             <span class="font-bold text-slate-700">صافي ربح الأجهزة: <strong id="filteredDevicesNetText" class="money-blur-target text-emerald-700">0 د.ع</strong></span>
+            <span class="text-slate-300">|</span>
+            <span class="font-bold text-amber-800">أطلب الزبائن (الكل): <strong id="totalCustomerOwedSummaryText" class="money-blur-target text-rose-700">0 د.ع</strong></span>
           </div>
         </div>
 
@@ -1244,8 +1295,8 @@
         <input type="hidden" id="editingCatalogPartId" value="" />
         <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-100">
           <div>
-            <h2 id="catalogFormHeading" class="text-sm sm:text-base font-extrabold text-slate-900">إضافة قطعة غيار وسعرها مباشرة إلى الدليل</h2>
-            <p class="text-[11px] text-slate-500">ملاحظة: أي قطعة تسجلها في قسم (جهاز جديد) تنزل هنا تلقائياً، وهذا النموذج لحفظ أسعار قطع إضافية سألت عنها أو اشتريتها للمحل</p>
+            <h2 id="catalogFormHeading" class="text-sm sm:text-base font-extrabold text-slate-900">حفظ تسعيرة قطعة غيار للعلم فقط (بدون تسجيل شراء أو دين)</h2>
+            <p class="text-[11px] text-emerald-700 font-semibold">💡 هذا النموذج يحفظ السعر كـ <strong>تسعيرة مرجعية للعلم فقط</strong> حتى تعرف السعر بدون ما تخابر أبو الجملة، ولا يُسجّل كمشتريات ولا كدين على أي مركز (أما القطع المشتراة فتُسجل تلقائياً من قسم جهاز جديد).</p>
           </div>
           <button type="button" id="cancelEditCatalogPartBtn" class="hidden text-xs font-bold text-rose-600 hover:underline">إلغاء التعديل</button>
         </div>
@@ -1278,9 +1329,9 @@
           </div>
 
           <div class="lg:col-span-1">
-            <label for="catalogWholesalerSelect" class="block text-xs font-bold text-slate-700 mb-1">منين جايبها (المركز) *</label>
+            <label for="catalogWholesalerSelect" class="block text-xs font-bold text-slate-700 mb-1">اسم المركز (اختياري للعلم فقط)</label>
             <select id="catalogWholesalerSelect" class="w-full rounded-xl border border-slate-300 bg-slate-50/70 px-2.5 py-2 text-xs sm:text-sm font-bold text-slate-900 focus:bg-white focus:border-indigo-600 outline-none">
-              <option value="">-- اختر المركز --</option>
+              <option value="">-- بدون تحديد مركز (تسعيرة للعلم فقط) --</option>
             </select>
           </div>
 
@@ -1314,9 +1365,16 @@
           </div>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
           <div>
             <input type="text" id="partsCatalogSearchInput" placeholder="🔍 ابحث باسم الجهاز أو القطعة أو المركز..." class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-xs sm:text-sm font-bold outline-none focus:bg-white focus:border-indigo-600" />
+          </div>
+          <div>
+            <select id="partsCatalogSourceFilter" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-xs sm:text-sm font-bold text-slate-700 outline-none focus:border-indigo-600">
+              <option value="all">الكل (تسعيرات مرجعية + مشتريات فعلية)</option>
+              <option value="manual">🏷️ تسعيرات مرجعية للعلم فقط</option>
+              <option value="device">🛒 مشتريات فعلية من أجهزة الصيانة</option>
+            </select>
           </div>
           <div>
             <select id="partsCatalogTypeFilter" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-xs sm:text-sm font-bold text-slate-700 outline-none focus:border-indigo-600">
@@ -1374,6 +1432,44 @@
       <!-- تنبيه الأيام التي لم تُعتمد حصتها بعد -->
       <div id="unapprovedDaysAlertProfits" class="hidden bg-amber-50 border-2 border-amber-300 rounded-2xl p-4 space-y-2.5"></div>
 
+      <!-- شريط التصفير الشهري التلقائي والأرشيف التاريخي -->
+      <div class="bg-gradient-to-l from-indigo-50 via-white to-emerald-50 rounded-2xl shadow-sm border-2 border-indigo-200/80 p-4 space-y-3.5">
+        <div class="flex flex-wrap items-center justify-between gap-2.5">
+          <div>
+            <h2 class="text-sm sm:text-base font-extrabold text-indigo-950 flex items-center gap-1.5">
+              <span>📅 حسابات الشهر (تصفير تلقائي بداية كل شهر)</span>
+            </h2>
+            <p class="text-[11px] text-slate-600 mt-0.5">بداية كل شهر جديد تبدأ الأرباح والخسائر من الصفر تلقائياً، وتبقى كل الشهور السابقة محفوظة للرجوع إليها بأي وقت</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="profitMonthSelector" class="rounded-xl border-2 border-indigo-300 bg-white px-3 py-1.5 text-xs sm:text-sm font-extrabold text-indigo-900 outline-none focus:border-indigo-600"></select>
+            <button type="button" id="jumpCurrentMonthBtn" class="text-xs font-bold bg-indigo-600 hover:bg-indigo-700 text-white px-3 py-1.5 rounded-xl shadow-sm transition">الشهر الحالي</button>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5">
+          <div class="bg-white/95 rounded-xl border border-slate-200 p-3">
+            <span class="text-[11px] font-bold text-slate-500 block">إجمالي تصليح الشهر</span>
+            <strong id="monthSummaryRevenue" class="money-blur-target text-base sm:text-lg font-extrabold text-slate-900 mt-0.5 block">0 د.ع</strong>
+            <span id="monthSummaryDevicesCount" class="text-[10px] text-slate-400 font-semibold">0 أجهزة</span>
+          </div>
+          <div class="bg-white/95 rounded-xl border border-rose-200 p-3">
+            <span class="text-[11px] font-bold text-rose-700 block">القطع ومصاريف المحل</span>
+            <strong id="monthSummaryCosts" class="money-blur-target text-base sm:text-lg font-extrabold text-rose-700 mt-0.5 block">0 د.ع</strong>
+            <span class="text-[10px] text-slate-400 font-semibold">مخصومة من دخل الشهر</span>
+          </div>
+          <div class="bg-white/95 rounded-xl border border-indigo-200 p-3">
+            <span class="text-[11px] font-bold text-indigo-700 block">صافي ربح/خسارة الشهر</span>
+            <strong id="monthSummaryShopNet" class="money-blur-target text-base sm:text-lg font-extrabold text-indigo-700 mt-0.5 block">0 د.ع</strong>
+            <span class="text-[10px] text-slate-400 font-semibold">صافي المحل للشهر المختار</span>
+          </div>
+          <div class="bg-emerald-50/90 rounded-xl border border-emerald-200 p-3">
+            <span class="text-[11px] font-bold text-emerald-800 block">مجموع حصتي المعتمدة</span>
+            <strong id="monthSummaryMyApprovedShare" class="money-blur-target text-base sm:text-lg font-extrabold text-emerald-700 mt-0.5 block">0 د.ع</strong>
+            <span class="text-[10px] text-emerald-700 font-semibold">المرحّلة إلى جيبي هذا الشهر</span>
+          </div>
+        </div>
+      </div>
+
       <!-- اختيار اليوم أو الفترة -->
       <div class="bg-white rounded-2xl shadow-sm border border-slate-200/90 p-4 space-y-3.5">
         <div class="flex flex-wrap items-center gap-2">
@@ -1382,6 +1478,9 @@
           </button>
           <button type="button" id="profitFilterRangeBtn" class="py-2 px-3.5 rounded-xl font-bold text-xs sm:text-sm bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
             فترة بين يومين (من .. إلى ..)
+          </button>
+          <button type="button" id="profitFilterMonthBtn" class="py-2 px-3.5 rounded-xl font-bold text-xs sm:text-sm bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+            كامل الشهر المختار 📅
           </button>
         </div>
 
@@ -1551,7 +1650,10 @@
 
       <!-- سجل الأيام المعتمدة وتفاصيل أجهزة الفترة -->
       <div class="bg-white rounded-2xl shadow-sm border border-slate-200/90 p-4 sm:p-5 space-y-3">
-        <h3 class="text-sm sm:text-base font-extrabold text-slate-900">سجل الحصص اليومية المعتمدة (المضافة إلى جيبي)</h3>
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h3 class="text-sm sm:text-base font-extrabold text-slate-900">سجل الحصص اليومية المعتمدة (المضافة إلى جيبي)</h3>
+          <span id="savedSharesMonthFilterBadge" class="text-[11px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200 px-2.5 py-0.5 rounded-lg">الشهر الحالي</span>
+        </div>
         <div id="savedDailySharesList" class="space-y-2"></div>
       </div>
     </section>
@@ -2318,11 +2420,107 @@
       </div>
     </section>
 
+    <!-- ========================================== -->
+    <!-- SECTION 6: المساعد الذكي AI (GEMINI CHAT)  -->
+    <!-- ========================================== -->
+    <section id="tab-ai-chat" class="tab-section space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h1 class="text-lg sm:text-xl font-extrabold text-slate-900 flex items-center gap-2">
+            <span class="w-2 h-6 rounded-full bg-purple-600 inline-block"></span>
+            المساعد الذكي للمحل (Gemini AI)
+          </h1>
+          <p class="text-xs text-slate-500 mt-0.5">اسأل الذكاء الاصطناعي عن أرباحك لأي شهر أو فترة، أطلب منو، منو يطلبني، أو وضع جيبي ومحافظي مباشرة من بيانات محلك</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button type="button" id="toggleAiKeySetupBtn" class="text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 py-2 rounded-xl transition">
+            🔑 إعدادات المفتاح والنموذج
+          </button>
+          <button type="button" id="clearAiChatBtn" class="text-xs font-bold bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 px-3 py-2 rounded-xl transition">
+            مسح المحادثة
+          </button>
+        </div>
+      </div>
+
+      <!-- شريط حالة الربط -->
+      <div id="aiConnectionStatusBanner" class="bg-amber-50 border border-amber-200 rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs">
+        <span id="aiConnectionStatusText" class="font-bold text-amber-900">⚠️ أضف مفتاح Gemini API Key لأول مرة فقط لتفعيل الدردشة مع بيانات محلك.</span>
+        <span id="aiActiveModelBadge" class="font-extrabold px-2.5 py-0.5 rounded-lg bg-white border border-slate-200 text-slate-700">gemini-2.5-flash</span>
+      </div>
+
+      <!-- بطاقة إعداد مفتاح Gemini API (تُحفظ لأول مرة وتُطوى تلقائياً) -->
+      <div id="aiKeySetupCard" class="bg-white rounded-2xl shadow-sm border-2 border-purple-200 p-4 sm:p-5 space-y-3.5">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-100">
+          <div>
+            <h2 class="text-sm sm:text-base font-extrabold text-slate-900">🔑 ربط مفتاح Gemini API Key (يُحفظ مرة واحدة فقط)</h2>
+            <p class="text-[11px] text-slate-500">يُحفظ المفتاح محلياً في جهازك وفي النسخة الاحتياطية، وتقدر تغيّر النموذج بأي وقت</p>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="aiApiKeyInput" class="block text-xs font-bold text-slate-700 mb-1">مفتاح Gemini API Key</label>
+            <div class="flex gap-1.5">
+              <input type="password" id="aiApiKeyInput" dir="ltr" placeholder="AIzaSy..." class="flex-1 rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-xs sm:text-sm font-bold text-slate-900 focus:bg-white focus:border-purple-600 outline-none" />
+              <button type="button" id="toggleAiKeyVisibilityBtn" class="px-3 py-2 rounded-xl border border-slate-300 bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700 transition" title="إظهار / إخفاء المفتاح">👁️</button>
+            </div>
+          </div>
+          <div>
+            <label for="aiModelSelect" class="block text-xs font-bold text-slate-700 mb-1">نموذج الذكاء الاصطناعي (Gemini Model)</label>
+            <select id="aiModelSelect" dir="ltr" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-xs sm:text-sm font-bold text-slate-900 focus:bg-white focus:border-purple-600 outline-none">
+              <option value="gemini-2.5-flash">gemini-2.5-flash (سريع ومجاني - مستحسن)</option>
+              <option value="gemini-2.5-pro">gemini-2.5-pro (تحليل أعمق)</option>
+              <option value="gemini-2.0-flash">gemini-2.0-flash (سريع وخفيف)</option>
+              <option value="custom">نموذج مخصص آخر...</option>
+            </select>
+          </div>
+        </div>
+        <div id="aiCustomModelWrap" class="hidden">
+          <label for="aiCustomModelInput" class="block text-xs font-bold text-slate-700 mb-1">اكتب اسم النموذج المخصص (مثال: gemini-2.5-flash-lite)</label>
+          <input type="text" id="aiCustomModelInput" dir="ltr" placeholder="gemini-2.5-flash-lite" class="w-full sm:max-w-md rounded-xl border border-purple-300 bg-white px-3 py-2 text-xs sm:text-sm font-bold text-slate-900 outline-none focus:border-purple-600" />
+        </div>
+        <div class="flex flex-wrap items-center gap-2 pt-1">
+          <button type="button" id="saveAiSettingsBtn" class="bg-purple-600 hover:bg-purple-700 text-white font-extrabold text-xs sm:text-sm px-5 py-2.5 rounded-xl shadow-sm transition">
+            حفظ المفتاح والإعدادات ✓
+          </button>
+          <button type="button" id="deleteAiKeyBtn" class="bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold text-xs px-3.5 py-2.5 rounded-xl transition">
+            مسح المفتاح المحفوظ
+          </button>
+        </div>
+      </div>
+
+      <!-- أسئلة سريعة جاهزة -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-3.5 space-y-2">
+        <span class="text-xs font-extrabold text-slate-600 block">⚡ أسئلة سريعة بضغطة زر:</span>
+        <div class="flex flex-wrap gap-2">
+          <button type="button" data-ai-quick="شكد أرباحي هذا الشهر وكم جهاز صلحت؟" class="text-xs font-bold bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 px-3 py-1.5 rounded-xl transition">📊 شكد أرباحي هذا الشهر؟</button>
+          <button type="button" data-ai-quick="أطلب منو هسه؟ انطيني قائمة الزبائن الي حسابهم مو واصل أو واصل جزئي وشكد المجموع." class="text-xs font-bold bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 px-3 py-1.5 rounded-xl transition">👤 أطلب منو؟ (ديون الزبائن)</button>
+          <button type="button" data-ai-quick="منو يطلبني هسه؟ انطيني ديون مراكز الجملة بالتفصيل والمجموع." class="text-xs font-bold bg-rose-50 hover:bg-rose-100 text-rose-800 border border-rose-200 px-3 py-1.5 rounded-xl transition">🏪 منو يطلبني؟ (ديون الجملة)</button>
+          <button type="button" data-ai-quick="انطيني ملخص لرصيد جيبي حالياً والمحافظ الخاصة وشكد باقيلي حتى أكملها." class="text-xs font-bold bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 px-3 py-1.5 rounded-xl transition">💰 ملخص جيبي ومحافظي الخاصة</button>
+          <button type="button" data-ai-quick="قارنلي أرباح الشهر السابق مع هذا الشهر بالتفصيل." class="text-xs font-bold bg-purple-50 hover:bg-purple-100 text-purple-800 border border-purple-200 px-3 py-1.5 rounded-xl transition">📅 أرباح الشهر السابق</button>
+        </div>
+      </div>
+
+      <!-- نافذة الدردشة -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden flex flex-col">
+        <div id="aiChatMessagesContainer" class="p-4 space-y-3 min-h-[300px] max-h-[520px] overflow-y-auto bg-slate-50/70"></div>
+        <div id="aiTypingIndicator" class="hidden px-4 py-2 bg-purple-50 border-t border-purple-100 text-xs font-bold text-purple-700 flex items-center gap-2">
+          <span class="inline-block w-2 h-2 rounded-full bg-purple-600 animate-ping"></span>
+          <span>المساعد الذكي دا يحلل بيانات محلك ويكتب الرد...</span>
+        </div>
+        <form id="aiChatForm" class="p-3 bg-white border-t border-slate-200 flex items-center gap-2">
+          <input type="text" id="aiChatInput" placeholder="اكتب سؤالك هنا... مثال: شكد أرباحي خلال آخر أسبوع؟ أو منو يطلبني؟" class="flex-1 rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-xs sm:text-sm font-semibold text-slate-900 focus:bg-white focus:border-purple-600 outline-none" />
+          <button type="submit" id="aiSendBtn" class="bg-purple-600 hover:bg-purple-700 text-white font-extrabold text-xs sm:text-sm px-5 py-2.5 rounded-xl shadow-sm transition shrink-0">
+            إرسال
+          </button>
+        </form>
+      </div>
+    </section>
+
   </main>
 
   <!-- Fixed Bottom Navigation Bar for Android / Phones / Tablets -->
   <nav class="mobile-only-bar lg:hidden fixed bottom-0 right-0 left-0 z-30 bg-white/95 backdrop-blur border-t border-slate-200 shadow-lg px-1 py-1">
-    <div class="grid grid-cols-6 gap-0.5 max-w-xl mx-auto">
+    <div class="grid grid-cols-7 gap-0.5 max-w-xl mx-auto">
       <button type="button" data-tab="tab-new-device" class="mobile-nav-btn active relative flex flex-col items-center justify-center py-1.5 px-0.5 text-slate-500 transition">
         <span class="nav-indicator absolute top-0 w-6 h-1 rounded-b-full bg-indigo-600 opacity-0 scale-x-50 transition-all"></span>
         <svg width="19" height="19" class="w-4 h-4 sm:w-5 sm:h-5 mb-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -2356,12 +2554,20 @@
         <span class="text-[11px] leading-tight">الأرباح</span>
       </button>
 
-      <button type="button" data-tab="tab-pocket" class="mobile-nav-btn relative flex flex-col items-center justify-center py-1.5 px-1 text-slate-500 transition">
-        <span class="nav-indicator absolute top-0 w-7 h-1 rounded-b-full bg-indigo-600 opacity-0 scale-x-50 transition-all"></span>
-        <svg width="20" height="20" class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <button type="button" data-tab="tab-pocket" class="mobile-nav-btn relative flex flex-col items-center justify-center py-1.5 px-0.5 text-slate-500 transition">
+        <span class="nav-indicator absolute top-0 w-6 h-1 rounded-b-full bg-indigo-600 opacity-0 scale-x-50 transition-all"></span>
+        <svg width="19" height="19" class="w-4 h-4 sm:w-5 sm:h-5 mb-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"></path>
         </svg>
-        <span class="text-[11px] leading-tight">جيبي</span>
+        <span class="text-[10px] sm:text-[11px] leading-tight">جيبي</span>
+      </button>
+
+      <button type="button" data-tab="tab-ai-chat" class="mobile-nav-btn relative flex flex-col items-center justify-center py-1.5 px-0.5 text-slate-500 transition">
+        <span class="nav-indicator absolute top-0 w-6 h-1 rounded-b-full bg-indigo-600 opacity-0 scale-x-50 transition-all"></span>
+        <svg width="19" height="19" class="w-4 h-4 sm:w-5 sm:h-5 mb-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"></path>
+        </svg>
+        <span class="text-[10px] sm:text-[11px] leading-tight">الذكي AI</span>
       </button>
 
       <button type="button" data-tab="tab-settings" class="mobile-nav-btn relative flex flex-col items-center justify-center py-1.5 px-1 text-slate-500 transition">
@@ -2546,6 +2752,12 @@
         lastStatusText: ''
       };
 
+      const defaultAiSettings = {
+        apiKey: '',
+        model: 'gemini-2.5-flash',
+        customModel: ''
+      };
+
       const defaultState = {
         theme: 'light',
         appearance: JSON.parse(JSON.stringify(defaultAppearance)),
@@ -2555,6 +2767,7 @@
         },
         partners: JSON.parse(JSON.stringify(defaultPartners)),
         telegram: JSON.parse(JSON.stringify(defaultTelegram)),
+        aiSettings: JSON.parse(JSON.stringify(defaultAiSettings)),
         wholesalers: [
           { id: 'w_default_1', name: 'مركز الجملة الرئيسي', phone: '', createdAt: getTodayISO() }
         ],
@@ -2654,7 +2867,11 @@
       let currentWalletSourceType = 'pocket'; // 'pocket' | 'shop'
       let partsCatalogViewMode = 'all'; // 'all' | 'grouped'
       let activeWholesalerDetailId = null;
-      let profitFilterMode = 'single';
+      let profitFilterMode = 'single'; // 'single' | 'range' | 'month'
+      let selectedProfitMonth = getTodayISO().slice(0, 7); // YYYY-MM or 'all'
+      let currentCustomerPayStatus = 'paid'; // 'paid' | 'unpaid' | 'partial'
+      let aiChatHistory = [];
+      let aiRequestInFlight = false;
       let lastSelectedRatio = null;
       let confirmCallback = null;
       let lastGeneratedReportHtml = '';
@@ -2699,6 +2916,11 @@
             ...defaultTelegram,
             ...(base.telegram || {}),
             ...(merged.telegram && typeof merged.telegram === 'object' ? merged.telegram : {})
+          },
+          aiSettings: {
+            ...defaultAiSettings,
+            ...(base.aiSettings || {}),
+            ...(merged.aiSettings && typeof merged.aiSettings === 'object' ? merged.aiSettings : {})
           },
           wholesalers: Array.isArray(merged.wholesalers) && merged.wholesalers.length > 0
             ? merged.wholesalers
@@ -2818,6 +3040,111 @@
         return state.expenses
           .filter(ex => ex.deductFrom === 'shop' && ex.date >= startDate && ex.date <= endDate)
           .reduce((sum, ex) => sum + (Number(ex.amount) || 0), 0);
+      }
+
+      function getCurrentMonthISO() {
+        return getTodayISO().slice(0, 7);
+      }
+
+      function formatMonthArabic(ym) {
+        if (ym === 'all') return 'كل الشهور (الأرشيف الكامل)';
+        if (!ym || !/^\d{4}-\d{2}$/.test(ym)) return ym || '';
+        const monthsAr = ['كانون الثاني (1)', 'شباط (2)', 'آذار (3)', 'نيسان (4)', 'أيار (5)', 'حزيران (6)', 'تموز (7)', 'آب (8)', 'أيلول (9)', 'تشرين الأول (10)', 'تشرين الثاني (11)', 'كانون الأول (12)'];
+        const [y, m] = ym.split('-');
+        const idx = Math.max(0, Math.min(11, parseInt(m, 10) - 1));
+        const suffix = ym === getCurrentMonthISO() ? ' — الشهر الحالي' : '';
+        return `${monthsAr[idx]} ${y}${suffix}`;
+      }
+
+      function getShopExpensesForMonth(ym) {
+        if (ym === 'all') {
+          return state.expenses
+            .filter(ex => ex.deductFrom === 'shop')
+            .reduce((sum, ex) => sum + (Number(ex.amount) || 0), 0);
+        }
+        return state.expenses
+          .filter(ex => ex.deductFrom === 'shop' && ex.date && ex.date.startsWith(ym))
+          .reduce((sum, ex) => sum + (Number(ex.amount) || 0), 0);
+      }
+
+      function getAvailableMonthsList() {
+        const set = new Set([getCurrentMonthISO()]);
+        (state.devices || []).forEach(d => {
+          if (d.date && d.date.length >= 7) set.add(d.date.slice(0, 7));
+        });
+        Object.keys(state.dailyShares || {}).forEach(dt => {
+          if (dt && dt.length >= 7) set.add(dt.slice(0, 7));
+        });
+        (state.expenses || []).forEach(ex => {
+          if (ex.date && ex.date.length >= 7) set.add(ex.date.slice(0, 7));
+        });
+        return Array.from(set).sort((a, b) => b.localeCompare(a));
+      }
+
+      function getDeviceCustomerRemaining(dev) {
+        if (!dev) return 0;
+        const total = Number(dev.repairPrice) || 0;
+        const status = dev.customerPayStatus || 'paid';
+        if (status === 'paid') return 0;
+        if (status === 'unpaid') return Math.max(0, total);
+        const paid = Math.max(0, Number(dev.customerPaidAmount) || 0);
+        return Math.max(0, total - paid);
+      }
+
+      function getAllCustomerOwedList() {
+        return (state.devices || [])
+          .map(d => ({
+            device: d,
+            remaining: getDeviceCustomerRemaining(d),
+            status: d.customerPayStatus || 'paid',
+            paidAmount: d.customerPayStatus === 'partial' ? (Number(d.customerPaidAmount) || 0) : (d.customerPayStatus === 'unpaid' ? 0 : (Number(d.repairPrice) || 0))
+          }))
+          .filter(x => x.remaining > 0);
+      }
+
+      function updateCustomerPartialRemainingPreview() {
+        const previewEl = document.getElementById('customerRemainingDebtPreview');
+        if (!previewEl) return;
+        const repairPrice = Number(document.getElementById('repairTotalPrice')?.value) || 0;
+        const paidVal = Number(document.getElementById('customerPaidAmountInput')?.value) || 0;
+        const rem = Math.max(0, repairPrice - paidVal);
+        previewEl.textContent = formatCurrency(rem);
+      }
+
+      function setCustomerPayStatusUI(status) {
+        currentCustomerPayStatus = (status === 'unpaid' || status === 'partial') ? status : 'paid';
+        const paidBtn = document.getElementById('customerPayPaidBtn');
+        const unpaidBtn = document.getElementById('customerPayUnpaidBtn');
+        const partialBtn = document.getElementById('customerPayPartialBtn');
+        const partialWrap = document.getElementById('customerPartialPayWrap');
+        const hint = document.getElementById('customerPayStatusHint');
+        if (!paidBtn || !unpaidBtn || !partialBtn) return;
+
+        const baseOff = 'py-2.5 px-3 rounded-xl font-bold text-xs sm:text-sm border-2 transition flex items-center justify-center gap-1.5 bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100';
+        paidBtn.className = currentCustomerPayStatus === 'paid'
+          ? 'py-2.5 px-3 rounded-xl font-bold text-xs sm:text-sm border-2 transition flex items-center justify-center gap-1.5 bg-emerald-600 text-white border-emerald-600 shadow-sm'
+          : baseOff;
+        unpaidBtn.className = currentCustomerPayStatus === 'unpaid'
+          ? 'py-2.5 px-3 rounded-xl font-bold text-xs sm:text-sm border-2 transition flex items-center justify-center gap-1.5 bg-rose-600 text-white border-rose-600 shadow-sm'
+          : baseOff;
+        partialBtn.className = currentCustomerPayStatus === 'partial'
+          ? 'py-2.5 px-3 rounded-xl font-bold text-xs sm:text-sm border-2 transition flex items-center justify-center gap-1.5 bg-amber-500 text-white border-amber-500 shadow-sm'
+          : baseOff;
+
+        if (partialWrap) partialWrap.classList.toggle('hidden', currentCustomerPayStatus !== 'partial');
+        if (hint) {
+          if (currentCustomerPayStatus === 'paid') {
+            hint.textContent = 'واصل بالكامل ✓';
+            hint.className = 'text-[11px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-lg';
+          } else if (currentCustomerPayStatus === 'unpaid') {
+            hint.textContent = 'مو واصل — يُسجل دين على الزبون';
+            hint.className = 'text-[11px] font-bold text-rose-700 bg-rose-50 border border-rose-200 px-2.5 py-0.5 rounded-lg';
+          } else {
+            hint.textContent = 'واصل جزئي — المتبقي بذمة الزبون';
+            hint.className = 'text-[11px] font-bold text-amber-800 bg-amber-50 border border-amber-200 px-2.5 py-0.5 rounded-lg';
+          }
+        }
+        updateCustomerPartialRemainingPreview();
       }
 
       function getDayNetProfitAfterShopExpenses(dateStr) {
@@ -3605,7 +3932,13 @@
           if (entry && typeof entry === 'object') {
             cleanDailyShares[dt] = {
               myShare: Number(entry.myShare) || 0,
+              partner2Share: entry.partner2Share !== undefined ? Number(entry.partner2Share) : undefined,
+              partner3Share: entry.partner3Share !== undefined ? Number(entry.partner3Share) : undefined,
+              partner2Name: entry.partner2Name,
+              partner3Name: entry.partner3Name,
               ratio: typeof entry.ratio === 'number' ? entry.ratio : null,
+              partner2Ratio: typeof entry.partner2Ratio === 'number' ? entry.partner2Ratio : null,
+              partner3Ratio: typeof entry.partner3Ratio === 'number' ? entry.partner3Ratio : null,
               updatedAt: entry.updatedAt || new Date().toISOString()
             };
           }
@@ -3617,6 +3950,7 @@
           profile: state.profile,
           partners: state.partners || defaultPartners,
           telegram: state.telegram || defaultTelegram,
+          aiSettings: state.aiSettings || defaultAiSettings,
           wholesalers: state.wholesalers,
           devices: state.devices,
           debtPayments: state.debtPayments,
@@ -4014,41 +4348,49 @@
       }
 
       async function sendTelegramTextMessage(botToken, chatId, textHtml) {
-        const url = `https://api.telegram.org/bot${botToken.trim()}/sendMessage`;
-        const res = await fetch(url, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            chat_id: chatId.trim(),
-            text: textHtml,
-            parse_mode: 'HTML'
-          })
-        });
-        const data = await res.json();
-        if (!data || !data.ok) {
-          throw new Error((data && data.description) ? data.description : 'Telegram API Error');
+        try {
+          const url = `https://api.telegram.org/bot${botToken.trim()}/sendMessage`;
+          const res = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              chat_id: chatId.trim(),
+              text: textHtml,
+              parse_mode: 'HTML'
+            })
+          });
+          const data = await res.json();
+          if (!data || !data.ok) {
+            throw new Error((data && data.description) ? data.description : 'Telegram API Error');
+          }
+          return data;
+        } catch (err) {
+          throw err;
         }
-        return data;
       }
 
       async function sendTelegramDocumentBlob(botToken, chatId, blob, fileName, captionHtml) {
-        const url = `https://api.telegram.org/bot${botToken.trim()}/sendDocument`;
-        const formData = new FormData();
-        formData.append('chat_id', chatId.trim());
-        formData.append('document', blob, fileName);
-        if (captionHtml) {
-          formData.append('caption', captionHtml.slice(0, 1000));
-          formData.append('parse_mode', 'HTML');
+        try {
+          const url = `https://api.telegram.org/bot${botToken.trim()}/sendDocument`;
+          const formData = new FormData();
+          formData.append('chat_id', chatId.trim());
+          formData.append('document', blob, fileName);
+          if (captionHtml) {
+            formData.append('caption', captionHtml.slice(0, 1000));
+            formData.append('parse_mode', 'HTML');
+          }
+          const res = await fetch(url, {
+            method: 'POST',
+            body: formData
+          });
+          const data = await res.json();
+          if (!data || !data.ok) {
+            throw new Error((data && data.description) ? data.description : 'Telegram Document Upload Error');
+          }
+          return data;
+        } catch (err) {
+          throw err;
         }
-        const res = await fetch(url, {
-          method: 'POST',
-          body: formData
-        });
-        const data = await res.json();
-        if (!data || !data.ok) {
-          throw new Error((data && data.description) ? data.description : 'Telegram Document Upload Error');
-        }
-        return data;
       }
 
       async function send1130UnapprovedReminderToTelegram(dateStr, isManualTest = false) {
@@ -4659,6 +5001,11 @@
         document.getElementById('deviceModel').value = '';
         document.getElementById('deviceFault').value = '';
         document.getElementById('deviceDate').value = getTodayISO();
+        const cNameEl = document.getElementById('deviceCustomerName');
+        if (cNameEl) cNameEl.value = '';
+        const cPaidEl = document.getElementById('customerPaidAmountInput');
+        if (cPaidEl) cPaidEl.value = '';
+        setCustomerPayStatusUI('paid');
         document.getElementById('partCostInput').value = '';
         document.getElementById('customPartName').value = '';
         document.getElementById('repairTotalPrice').value = '';
@@ -4733,6 +5080,9 @@
           const eDate = document.getElementById('devicesFilterEndDate').value || '9999-12-31';
           filtered = filtered.filter(d => d.date >= sDate && d.date <= eDate);
           label = `الفترة من ${sDate} إلى ${eDate}`;
+        } else if (filterMode === 'unpaid_customers') {
+          filtered = filtered.filter(d => getDeviceCustomerRemaining(d) > 0);
+          label = 'حسابات الزبائن غير الواصلة (أطلبهم)';
         } else {
           label = 'جميع الأجهزة المسجلة';
         }
@@ -4741,7 +5091,8 @@
           filtered = filtered.filter(d =>
             (d.model && d.model.toLowerCase().includes(query)) ||
             (d.fault && d.fault.toLowerCase().includes(query)) ||
-            (d.partName && d.partName.toLowerCase().includes(query))
+            (d.partName && d.partName.toLowerCase().includes(query)) ||
+            (d.customerName && d.customerName.toLowerCase().includes(query))
           );
         }
 
@@ -4757,9 +5108,22 @@
 
         const totalRev = filtered.reduce((sum, d) => sum + (Number(d.repairPrice) || 0), 0);
         const totalNet = filtered.reduce((sum, d) => sum + (Number(d.netProfit) || 0), 0);
+        const owedListAll = getAllCustomerOwedList();
+        const totalOwedAll = owedListAll.reduce((sum, x) => sum + x.remaining, 0);
         document.getElementById('filteredDevicesCountText').textContent = `${filtered.length} أجهزة`;
         document.getElementById('filteredDevicesRevenueText').textContent = formatCurrency(totalRev);
         document.getElementById('filteredDevicesNetText').textContent = formatCurrency(totalNet);
+        const owedSummaryEl = document.getElementById('totalCustomerOwedSummaryText');
+        if (owedSummaryEl) owedSummaryEl.textContent = formatCurrency(totalOwedAll);
+        const sidebarOwedBadge = document.getElementById('sidebarCustomerOwedBadge');
+        if (sidebarOwedBadge) {
+          if (totalOwedAll > 0) {
+            sidebarOwedBadge.textContent = `أطلب: ${owedListAll.length}`;
+            sidebarOwedBadge.classList.remove('hidden');
+          } else {
+            sidebarOwedBadge.classList.add('hidden');
+          }
+        }
 
         const container = document.getElementById('devicesListContainer');
         if (filtered.length === 0) {
@@ -4808,13 +5172,36 @@
             `;
           }
 
+          const custStatus = d.customerPayStatus || 'paid';
+          const custRem = getDeviceCustomerRemaining(d);
+          const custPaid = custStatus === 'partial' ? (Number(d.customerPaidAmount) || 0) : (custStatus === 'unpaid' ? 0 : (Number(d.repairPrice) || 0));
+          let customerPayBadgeHtml = `<span class="text-[11px] px-2 py-0.5 rounded-md bg-emerald-50 border border-emerald-200 text-emerald-800 font-bold">✓ واصل بالكامل</span>`;
+          if (custStatus === 'unpaid' && custRem > 0) {
+            customerPayBadgeHtml = `
+              <span class="text-[11px] px-2 py-0.5 rounded-md bg-rose-100 border border-rose-300 text-rose-800 font-extrabold">⏳ مو واصل — أطلبه ${formatCurrency(custRem)}</span>
+              <button type="button" data-collect-customer-full="${escapeHtml(d.id)}" class="text-[11px] px-2.5 py-0.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold shadow-sm transition">تحصيل كامل المبلغ ✓</button>
+            `;
+          } else if (custStatus === 'partial' && custRem > 0) {
+            customerPayBadgeHtml = `
+              <span class="text-[11px] px-2 py-0.5 rounded-md bg-amber-100 border border-amber-300 text-amber-900 font-extrabold">🌓 واصل ${formatCurrency(custPaid)} — باقي ${formatCurrency(custRem)}</span>
+              <button type="button" data-collect-customer-full="${escapeHtml(d.id)}" class="text-[11px] px-2.5 py-0.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold shadow-sm transition">تحصيل المتبقي ✓</button>
+            `;
+          }
+          const customerNameHtml = d.customerName
+            ? `<span class="text-[11px] px-2 py-0.5 rounded-md bg-sky-50 border border-sky-200 text-sky-900 font-bold">👤 ${escapeHtml(d.customerName)}</span>`
+            : '';
+
           return `
-            <div class="p-3 sm:p-3.5 rounded-xl border border-slate-200 hover:border-indigo-200 bg-white transition flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 shadow-sm">
+            <div class="p-3 sm:p-3.5 rounded-xl border ${custRem > 0 ? 'border-amber-300 bg-amber-50/20' : 'border-slate-200 bg-white'} hover:border-indigo-200 transition flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 shadow-sm">
               <div class="space-y-1.5 flex-1 min-w-0">
                 <div class="flex flex-wrap items-center gap-2">
                   <span class="font-extrabold text-slate-900 text-sm">${escapeHtml(d.model)}</span>
                   <span class="text-xs px-2 py-0.5 rounded-md bg-amber-50 border border-amber-200 text-amber-900 font-bold">${escapeHtml(d.fault)}</span>
                   <span class="text-[11px] text-slate-400 font-semibold">${escapeHtml(d.date)}</span>
+                  ${customerNameHtml}
+                </div>
+                <div class="flex flex-wrap items-center gap-1.5">
+                  ${customerPayBadgeHtml}
                 </div>
                 ${partBadge}
               </div>
@@ -5088,10 +5475,64 @@
       // ==========================================
       // SECTION 3: PROFITS & LOSSES LOGIC
       // ==========================================
+      function renderProfitMonthSelectorAndSummary() {
+        const sel = document.getElementById('profitMonthSelector');
+        const months = getAvailableMonthsList();
+        if (!selectedProfitMonth || (selectedProfitMonth !== 'all' && !months.includes(selectedProfitMonth))) {
+          selectedProfitMonth = getCurrentMonthISO();
+        }
+        if (sel) {
+          sel.innerHTML = months.map(ym => `<option value="${escapeHtml(ym)}">${escapeHtml(formatMonthArabic(ym))}</option>`).join('') +
+            `<option value="all">كل الشهور (الأرشيف الكامل)</option>`;
+          sel.value = selectedProfitMonth;
+        }
+
+        const monthDevs = selectedProfitMonth === 'all'
+          ? state.devices
+          : state.devices.filter(d => d.date && d.date.startsWith(selectedProfitMonth));
+
+        let mRev = 0, mParts = 0, mDevNet = 0;
+        monthDevs.forEach(d => {
+          mRev += Number(d.repairPrice) || 0;
+          mParts += d.needsParts ? (Number(d.partCost) || 0) : 0;
+          mDevNet += Number(d.netProfit) || 0;
+        });
+        const mShopExp = getShopExpensesForMonth(selectedProfitMonth);
+        const mNet = mDevNet - mShopExp;
+
+        let mApprovedMyShare = 0;
+        Object.keys(state.dailyShares || {}).forEach(dt => {
+          if (selectedProfitMonth === 'all' || (dt && dt.startsWith(selectedProfitMonth))) {
+            mApprovedMyShare += Number(state.dailyShares[dt]?.myShare) || 0;
+          }
+        });
+
+        const revEl = document.getElementById('monthSummaryRevenue');
+        const cntEl = document.getElementById('monthSummaryDevicesCount');
+        const costEl = document.getElementById('monthSummaryCosts');
+        const netEl = document.getElementById('monthSummaryShopNet');
+        const shareEl = document.getElementById('monthSummaryMyApprovedShare');
+
+        if (revEl) revEl.textContent = formatCurrency(mRev);
+        if (cntEl) cntEl.textContent = `${monthDevs.length} جهاز مصلح`;
+        if (costEl) costEl.textContent = formatCurrency(mParts + mShopExp);
+        if (netEl) {
+          netEl.textContent = formatCurrency(mNet);
+          netEl.className = `money-blur-target text-base sm:text-lg font-extrabold mt-0.5 block ${mNet < 0 ? 'text-rose-700' : 'text-indigo-700'}`;
+        }
+        if (shareEl) shareEl.textContent = formatCurrency(mApprovedMyShare);
+
+        const badge = document.getElementById('savedSharesMonthFilterBadge');
+        if (badge) badge.textContent = formatMonthArabic(selectedProfitMonth);
+      }
+
       function getFilteredDevicesForProfits() {
         if (profitFilterMode === 'single') {
           const d = document.getElementById('profitSingleDate').value || getTodayISO();
           return state.devices.filter(item => item.date === d);
+        } else if (profitFilterMode === 'month') {
+          if (selectedProfitMonth === 'all') return state.devices.slice();
+          return state.devices.filter(item => item.date && item.date.startsWith(selectedProfitMonth));
         } else {
           const s = document.getElementById('profitStartDate').value || '0000-00-00';
           const e = document.getElementById('profitEndDate').value || '9999-12-31';
@@ -5103,6 +5544,8 @@
         if (profitFilterMode === 'single') {
           const d = document.getElementById('profitSingleDate').value || getTodayISO();
           return getShopExpensesForDate(d);
+        } else if (profitFilterMode === 'month') {
+          return getShopExpensesForMonth(selectedProfitMonth);
         } else {
           const s = document.getElementById('profitStartDate').value || '0000-00-00';
           const e = document.getElementById('profitEndDate').value || '9999-12-31';
@@ -5111,6 +5554,7 @@
       }
 
       function renderProfitsSection() {
+        renderProfitMonthSelectorAndSummary();
         const list = getFilteredDevicesForProfits();
         let totalRev = 0;
         let totalParts = 0;
@@ -5190,6 +5634,10 @@
             }
           }
           shareInput.dataset.lastDate = singleDate;
+        } else if (profitFilterMode === 'month') {
+          shareBoxTitle.textContent = `ملخص وتوزيع حصص (${formatMonthArabic(selectedProfitMonth)})`;
+          saveBtnText.textContent = 'تطبيق واعتماد هذه النسبة لأيام الشهر المختار';
+          savedBadge.classList.add('hidden');
         } else {
           const s = document.getElementById('profitStartDate').value || '';
           const e = document.getElementById('profitEndDate').value || '';
@@ -5252,7 +5700,9 @@
 
       function renderSavedDailySharesList() {
         const container = document.getElementById('savedDailySharesList');
-        const dates = Object.keys(state.dailyShares).sort((a, b) => b.localeCompare(a));
+        const dates = Object.keys(state.dailyShares)
+          .filter(dt => selectedProfitMonth === 'all' || (dt && dt.startsWith(selectedProfitMonth)))
+          .sort((a, b) => b.localeCompare(a));
         const pCfg = getPartnersConfig();
 
         if (dates.length === 0) {
@@ -5835,14 +6285,15 @@
           });
         });
 
-        // 2. Include manually added spare part prices from state.partsCatalog
+        // 2. Include manually added spare part prices from state.partsCatalog (REFERENCE ONLY - NOT PURCHASED)
         if (Array.isArray(state.partsCatalog)) {
           state.partsCatalog.forEach(cat => {
-            const wObj = state.wholesalers.find(w => w.id === cat.wholesalerId);
-            const wName = wObj ? wObj.name : (cat.wholesalerName || 'غير محدد');
+            const wObj = cat.wholesalerId ? state.wholesalers.find(w => w.id === cat.wholesalerId) : null;
+            const wName = wObj ? wObj.name : (cat.wholesalerName || 'تسعيرة مرجعية عامة');
             list.push({
               uid: `manualpart_${cat.id}`,
               source: 'manual',
+              isReferenceOnly: true,
               catalogId: cat.id,
               model: (cat.model || '').trim(),
               partName: (cat.partName || 'قطعة غيار').trim(),
@@ -5852,7 +6303,7 @@
               fault: '',
               wholesalerId: cat.wholesalerId || '',
               wholesalerName: wName,
-              payType: cat.payType || 'cash',
+              payType: 'reference',
               debtSettled: true,
               note: cat.note || '',
               date: cat.date || ''
@@ -5868,12 +6319,12 @@
         const filterSelect = document.getElementById('partsCatalogWholesalerFilter');
         if (formSelect) {
           const cur = formSelect.value;
-          formSelect.innerHTML = '<option value="">-- اختر المركز --</option>' +
+          formSelect.innerHTML = '<option value="">-- بدون تحديد مركز (تسعيرة للعلم فقط) --</option>' +
             state.wholesalers.map(w => `<option value="${escapeHtml(w.id)}">${escapeHtml(w.name)}</option>`).join('');
           if (cur && state.wholesalers.some(w => w.id === cur)) {
             formSelect.value = cur;
-          } else if (state.wholesalers.length > 0 && !cur) {
-            formSelect.value = state.wholesalers[0].id;
+          } else {
+            formSelect.value = '';
           }
         }
         if (filterSelect) {
@@ -5931,11 +6382,12 @@
         const sidebarBadge = document.getElementById('sidebarPartsCountBadge');
         if (sidebarBadge) sidebarBadge.textContent = String(allItems.length);
 
-        const totalCost = allItems.reduce((s, it) => s + (Number(it.cost) || 0), 0);
+        const purchasedItems = allItems.filter(it => it.source === 'device');
+        const totalCost = purchasedItems.reduce((s, it) => s + (Number(it.cost) || 0), 0);
         const uniqueModels = new Set(allItems.map(it => it.model.toLowerCase())).size;
 
         const byCenter = {};
-        allItems.forEach(it => {
+        purchasedItems.forEach(it => {
           const cName = it.wholesalerName || 'غير محدد';
           if (!byCenter[cName]) byCenter[cName] = { count: 0, total: 0 };
           byCenter[cName].count += 1;
@@ -5963,10 +6415,12 @@
         }
 
         const searchQ = (document.getElementById('partsCatalogSearchInput')?.value || '').trim().toLowerCase();
+        const sourceFilter = document.getElementById('partsCatalogSourceFilter')?.value || 'all';
         const typeFilter = document.getElementById('partsCatalogTypeFilter')?.value || 'all';
         const wFilter = document.getElementById('partsCatalogWholesalerFilter')?.value || 'all';
 
         const filtered = allItems.filter(it => {
+          if (sourceFilter !== 'all' && it.source !== sourceFilter) return false;
           if (wFilter !== 'all' && it.wholesalerId !== wFilter) return false;
           if (typeFilter !== 'all') {
             const standardTypes = ['شاشة', 'بطارية', 'ظهر', 'شاصي', 'بورد شحن'];
@@ -6049,9 +6503,14 @@
         // Default: Detailed chronological list of every spare part
         container.innerHTML = filtered.map(it => {
           const isFromDevice = it.source === 'device';
-          const payBadge = it.payType === 'cash'
+          const payBadge = !isFromDevice
+            ? `<span class="text-[10px] px-2 py-0.5 rounded-md bg-sky-100 text-sky-800 border border-sky-200 font-extrabold">🏷️ تسعيرة مرجعية للعلم فقط (بدون شراء)</span>`
+            : it.payType === 'cash'
             ? `<span class="text-[10px] px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 font-bold">شراء نقد</span>`
             : `<span class="text-[10px] px-2 py-0.5 rounded-md ${it.debtSettled ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-rose-100 text-rose-800'} font-bold">${it.debtSettled ? 'بالدين (مسدد ✓)' : 'بالدين (غير مسدد)'}</span>`;
+          const centerPill = (!isFromDevice && !it.wholesalerId)
+            ? ''
+            : `<span class="text-xs px-2.5 py-0.5 rounded-lg bg-amber-50 border border-amber-200 text-amber-900 font-extrabold">🏪 ${isFromDevice ? 'المركز' : 'للعلم عند'}: ${escapeHtml(it.wholesalerName)}</span>`;
 
           return `
             <div class="p-3 sm:p-3.5 rounded-xl border border-slate-200 hover:border-indigo-300 bg-white transition flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 shadow-sm">
@@ -6059,9 +6518,7 @@
                 <div class="flex flex-wrap items-center gap-2">
                   <span class="px-2.5 py-0.5 rounded-lg bg-indigo-600 text-white font-extrabold text-xs">${escapeHtml(it.partName)}</span>
                   <span class="font-extrabold text-slate-900 text-sm">${escapeHtml(it.model)}</span>
-                  <span class="text-xs px-2.5 py-0.5 rounded-lg bg-amber-50 border border-amber-200 text-amber-900 font-extrabold">
-                    🏪 المركز: ${escapeHtml(it.wholesalerName)}
-                  </span>
+                  ${centerPill}
                   ${payBadge}
                   <span class="text-[11px] text-slate-400 font-semibold">${escapeHtml(it.date)}</span>
                 </div>
@@ -6234,6 +6691,251 @@
         renderPocketSection();
         renderSpecialWalletsSection();
         renderSmartPriceHintInNewDevice();
+        renderAiSettingsUI();
+        renderAiChatMessages();
+      }
+
+      // ==========================================
+      // SECTION 6: GEMINI AI CHAT ASSISTANT
+      // ==========================================
+      function getResolvedAiModel() {
+        const ai = state.aiSettings || defaultAiSettings;
+        if (ai.model === 'custom' && ai.customModel && ai.customModel.trim()) {
+          return ai.customModel.trim();
+        }
+        return (ai.model && ai.model !== 'custom') ? ai.model : 'gemini-2.5-flash';
+      }
+
+      function renderAiSettingsUI() {
+        const ai = state.aiSettings || defaultAiSettings;
+        const hasKey = Boolean(ai.apiKey && ai.apiKey.trim());
+        const modelName = getResolvedAiModel();
+
+        const banner = document.getElementById('aiConnectionStatusBanner');
+        const statusText = document.getElementById('aiConnectionStatusText');
+        const modelBadge = document.getElementById('aiActiveModelBadge');
+        const setupCard = document.getElementById('aiKeySetupCard');
+        const keyInput = document.getElementById('aiApiKeyInput');
+        const modelSelect = document.getElementById('aiModelSelect');
+        const customWrap = document.getElementById('aiCustomModelWrap');
+        const customInput = document.getElementById('aiCustomModelInput');
+
+        if (modelBadge) modelBadge.textContent = modelName;
+        if (keyInput && document.activeElement !== keyInput) keyInput.value = ai.apiKey || '';
+        if (modelSelect && document.activeElement !== modelSelect) {
+          modelSelect.value = ai.model || 'gemini-2.5-flash';
+        }
+        if (customInput && document.activeElement !== customInput) customInput.value = ai.customModel || '';
+        if (customWrap) customWrap.classList.toggle('hidden', (modelSelect?.value || ai.model) !== 'custom');
+
+        if (banner && statusText) {
+          if (hasKey) {
+            banner.className = 'bg-emerald-50 border border-emerald-200 rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs';
+            statusText.className = 'font-bold text-emerald-900';
+            statusText.textContent = '✓ متصل وجاهز — مفتاح Gemini API محفوظ ويعمل مباشرة مع بيانات محلك.';
+            if (setupCard && setupCard.dataset.userToggled !== 'open') {
+              setupCard.classList.add('hidden');
+            }
+          } else {
+            banner.className = 'bg-amber-50 border border-amber-200 rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs';
+            statusText.className = 'font-bold text-amber-900';
+            statusText.textContent = '⚠️ أضف مفتاح Gemini API Key لأول مرة فقط لتفعيل الدردشة مع بيانات محلك.';
+            if (setupCard) setupCard.classList.remove('hidden');
+          }
+        }
+      }
+
+      function renderAiChatMessages() {
+        const box = document.getElementById('aiChatMessagesContainer');
+        if (!box) return;
+        if (aiChatHistory.length === 0) {
+          box.innerHTML = `
+            <div class="bg-white border border-purple-100 rounded-2xl p-4 text-xs sm:text-sm text-slate-700 leading-relaxed shadow-sm">
+              <strong class="text-purple-800 block mb-1">👋 هلا ${escapeHtml(state.profile?.name || 'أيمن')}! أنا المساعد الذكي لمحلك</strong>
+              أقدر أحسبلك أرباحك خلال أي يوم أو شهر أو فترة، أطلعلك قائمة الزبائن الي تطلبهم فلوس (مو واصل / واصل جزئي)، أو مراكز الجملة الي يطلبوك، أو ملخص جيبك ومحافظك الخاصة. اختر سؤال سريع من الأعلى أو اكتب سؤالك بالأسفل.
+            </div>
+          `;
+          return;
+        }
+        box.innerHTML = aiChatHistory.map(msg => {
+          const isUser = msg.role === 'user';
+          const safeText = escapeHtml(msg.text).replace(/\n/g, '<br>');
+          return `
+            <div class="flex ${isUser ? 'justify-start' : 'justify-end'}">
+              <div class="max-w-[88%] sm:max-w-[78%] rounded-2xl px-3.5 py-2.5 text-xs sm:text-sm leading-relaxed shadow-sm ${isUser ? 'bg-indigo-600 text-white' : 'bg-white border border-slate-200 text-slate-800'}">
+                <span class="block text-[10px] font-extrabold mb-1 ${isUser ? 'text-indigo-200' : 'text-purple-700'}">${isUser ? 'أنت' : 'المساعد الذكي AI'}</span>
+                <div>${safeText}</div>
+              </div>
+            </div>
+          `;
+        }).join('');
+        box.scrollTop = box.scrollHeight;
+      }
+
+      function buildAiShopContextSummary() {
+        const today = getTodayISO();
+        const curMonth = getCurrentMonthISO();
+        const months = getAvailableMonthsList();
+
+        const monthlyStats = months.slice(0, 12).map(ym => {
+          const devs = state.devices.filter(d => d.date && d.date.startsWith(ym));
+          const rev = devs.reduce((s, d) => s + (Number(d.repairPrice) || 0), 0);
+          const parts = devs.reduce((s, d) => s + (d.needsParts ? (Number(d.partCost) || 0) : 0), 0);
+          const devNet = devs.reduce((s, d) => s + (Number(d.netProfit) || 0), 0);
+          const shopExp = getShopExpensesForMonth(ym);
+          let approvedMyShare = 0;
+          Object.keys(state.dailyShares || {}).forEach(dt => {
+            if (dt && dt.startsWith(ym)) approvedMyShare += Number(state.dailyShares[dt]?.myShare) || 0;
+          });
+          return {
+            month: ym,
+            devicesCount: devs.length,
+            revenue: rev,
+            partsCost: parts,
+            shopExpenses: shopExp,
+            shopNetProfit: devNet - shopExp,
+            myApprovedShare: approvedMyShare
+          };
+        });
+
+        const customerDebts = getAllCustomerOwedList().map(x => ({
+          date: x.device.date,
+          customer: x.device.customerName || 'زبون بدون اسم',
+          model: x.device.model,
+          fault: x.device.fault,
+          repairPrice: Number(x.device.repairPrice) || 0,
+          paidAmount: x.paidAmount,
+          remainingOwedToMe: x.remaining,
+          status: x.status
+        }));
+        const totalCustomerOwed = customerDebts.reduce((s, x) => s + x.remainingOwedToMe, 0);
+
+        const wholesalerDebts = (state.wholesalers || []).map(w => {
+          const st = getWholesalerStats(w.id);
+          return {
+            name: w.name,
+            phone: w.phone || '',
+            remainingDebtIOweThem: st.remainingDebt,
+            totalDebtEver: st.totalDebt,
+            totalPaid: st.totalPaid
+          };
+        }).filter(w => w.remainingDebtIOweThem > 0 || w.totalDebtEver > 0);
+        const totalWholesalerDebt = wholesalerDebts.reduce((s, w) => s + w.remainingDebtIOweThem, 0);
+
+        const totalApprovedShares = Object.values(state.dailyShares || {}).reduce((s, e) => s + (Number(e.myShare) || 0), 0);
+        const totalDeposits = (state.deposits || []).reduce((s, d) => s + (Number(d.amount) || 0), 0);
+        const totalPocketExp = (state.expenses || []).filter(ex => (ex.deductFrom || 'pocket') === 'pocket').reduce((s, ex) => s + (Number(ex.amount) || 0), 0);
+        const pocketBalance = totalApprovedShares + totalDeposits - totalPocketExp;
+
+        const wallets = (state.specialWallets || []).map(w => {
+          const saved = (state.expenses || []).filter(ex => ex.walletId === w.id).reduce((s, ex) => s + (Number(ex.amount) || 0), 0);
+          return {
+            name: w.name,
+            targetAmount: Number(w.targetAmount) || 0,
+            savedAmount: saved,
+            remainingToTarget: Math.max(0, (Number(w.targetAmount) || 0) - saved),
+            deductFrom: w.deductFrom || 'pocket'
+          };
+        });
+
+        const recentDevices = state.devices
+          .slice()
+          .sort((a, b) => (b.date + b.id).localeCompare(a.date + a.id))
+          .slice(0, 40)
+          .map(d => ({
+            date: d.date,
+            model: d.model,
+            fault: d.fault,
+            customer: d.customerName || '',
+            repairPrice: Number(d.repairPrice) || 0,
+            partCost: d.needsParts ? (Number(d.partCost) || 0) : 0,
+            netProfit: Number(d.netProfit) || 0,
+            customerPayStatus: d.customerPayStatus || 'paid',
+            customerRemaining: getDeviceCustomerRemaining(d)
+          }));
+
+        return JSON.stringify({
+          userName: state.profile?.name || 'أيمن',
+          todayDate: today,
+          currentMonth: curMonth,
+          currency: 'د.ع (دينار عراقي)',
+          pocketBalance,
+          totalCustomerOwedToMe: totalCustomerOwed,
+          customerDebtsList: customerDebts,
+          totalWholesalerDebtIOwe: totalWholesalerDebt,
+          wholesalerDebtsList: wholesalerDebts,
+          monthlyStats,
+          specialWallets: wallets,
+          recentDevices
+        });
+      }
+
+      async function sendMessageToGeminiAI(userText) {
+        const text = (userText || '').trim();
+        if (!text || aiRequestInFlight) return;
+
+        const ai = state.aiSettings || defaultAiSettings;
+        const apiKey = (ai.apiKey || '').trim();
+        if (!apiKey) {
+          showToast('يرجى إدخال وحفظ مفتاح Gemini API Key أولاً', 'error');
+          const setupCard = document.getElementById('aiKeySetupCard');
+          if (setupCard) {
+            setupCard.dataset.userToggled = 'open';
+            setupCard.classList.remove('hidden');
+          }
+          return;
+        }
+
+        aiChatHistory.push({ role: 'user', text });
+        renderAiChatMessages();
+
+        const typingEl = document.getElementById('aiTypingIndicator');
+        const sendBtn = document.getElementById('aiSendBtn');
+        aiRequestInFlight = true;
+        if (typingEl) typingEl.classList.remove('hidden');
+        if (sendBtn) sendBtn.disabled = true;
+
+        try {
+          const model = getResolvedAiModel();
+          const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+          const shopSnapshot = buildAiShopContextSummary();
+          const systemText = `أنت المساعد المحاسبي الذكي لمحل صيانة الموبايلات الخاص بالمستخدم (${state.profile?.name || 'أيمن'}). أجب دائماً باللهجة العراقية الواضحة والمختصرة وبأرقام دقيقة بالدينار العراقي (د.ع) بناءً حصراً على بيانات المحل الحقيقية التالية. إذا سألك عن "أطلب منو" فالمقصود customerDebtsList (ديون الزبائن غير الواصلة أو الجزئية). وإذا سألك عن "منو يطلبني" فالمقصود wholesalerDebtsList (ديون مراكز الجملة). لا تخترع أي رقم غير موجود بالبيانات.\n\nبيانات المحل الحية:
+${shopSnapshot}`;
+
+          const contents = aiChatHistory.slice(-10).map(m => ({
+            role: m.role === 'user' ? 'user' : 'model',
+            parts: [{ text: m.text }]
+          }));
+
+          const res = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              systemInstruction: { parts: [{ text: systemText }] },
+              contents
+            })
+          });
+
+          const data = await res.json();
+          if (!res.ok) {
+            const errMsg = data?.error?.message || `خطأ من الخادم (${res.status})`;
+            throw new Error(errMsg);
+          }
+
+          const reply = data?.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('\n').trim()
+            || 'ما وصلني رد واضح من النموذج، جرب تسأل مرة ثانية.';
+          aiChatHistory.push({ role: 'model', text: reply });
+        } catch (err) {
+          aiChatHistory.push({
+            role: 'model',
+            text: `⚠️ صار خطأ بالاتصال بـ Gemini AI:\n${err && err.message ? err.message : 'تأكد من صحة مفتاح API Key واتصال الإنترنت واسم النموذج.'}`
+          });
+        } finally {
+          aiRequestInFlight = false;
+          if (typingEl) typingEl.classList.add('hidden');
+          if (sendBtn) sendBtn.disabled = false;
+          renderAiChatMessages();
+        }
       }
 
       // ==========================================
@@ -6776,7 +7478,19 @@
           const model = document.getElementById('deviceModel').value.trim();
           const fault = document.getElementById('deviceFault').value.trim();
           const date = document.getElementById('deviceDate').value || getTodayISO();
+          const customerName = (document.getElementById('deviceCustomerName')?.value || '').trim();
           const repairPrice = Number(document.getElementById('repairTotalPrice').value) || 0;
+          let customerPayStatus = currentCustomerPayStatus || 'paid';
+          let customerPaidAmount = repairPrice;
+          if (customerPayStatus === 'unpaid') {
+            customerPaidAmount = 0;
+          } else if (customerPayStatus === 'partial') {
+            customerPaidAmount = Math.max(0, Number(document.getElementById('customerPaidAmountInput')?.value) || 0);
+            if (customerPaidAmount >= repairPrice) {
+              customerPayStatus = 'paid';
+              customerPaidAmount = repairPrice;
+            }
+          }
 
           if (!model || !fault) {
             showToast('يرجى إدخال نوع الموبايل ونوع العطل', 'error');
@@ -6842,6 +7556,9 @@
                 model,
                 fault,
                 date,
+                customerName,
+                customerPayStatus,
+                customerPaidAmount,
                 needsParts: currentNeedsParts,
                 partsItems: currentNeedsParts ? partsItems : [],
                 partName,
@@ -6862,6 +7579,9 @@
               model,
               fault,
               date,
+              customerName,
+              customerPayStatus,
+              customerPaidAmount,
               needsParts: currentNeedsParts,
               partsItems: currentNeedsParts ? partsItems : [],
               partName,
@@ -6908,6 +7628,20 @@
 
         // Edit / Delete Device Delegation
         document.getElementById('devicesListContainer').addEventListener('click', (e) => {
+          const collectBtn = e.target.closest('[data-collect-customer-full]');
+          if (collectBtn) {
+            const devId = collectBtn.getAttribute('data-collect-customer-full');
+            const dev = state.devices.find(d => d.id === devId);
+            if (!dev) return;
+            dev.customerPayStatus = 'paid';
+            dev.customerPaidAmount = Number(dev.repairPrice) || 0;
+            saveState();
+            playVipSound('cash');
+            renderAll();
+            showToast(`تم تحصيل حساب الزبون بالكامل لجهاز (${dev.model}) ✓`);
+            return;
+          }
+
           const editBtn = e.target.closest('[data-edit-device]');
           if (editBtn) {
             const id = editBtn.getAttribute('data-edit-device');
@@ -6919,6 +7653,11 @@
             document.getElementById('deviceFault').value = dev.fault;
             document.getElementById('deviceDate').value = dev.date;
             document.getElementById('repairTotalPrice').value = dev.repairPrice;
+            const cNameEl = document.getElementById('deviceCustomerName');
+            if (cNameEl) cNameEl.value = dev.customerName || '';
+            const cPaidEl = document.getElementById('customerPaidAmountInput');
+            if (cPaidEl) cPaidEl.value = dev.customerPayStatus === 'partial' ? (Number(dev.customerPaidAmount) || 0) : '';
+            setCustomerPayStatusUI(dev.customerPayStatus || 'paid');
 
             selectedPartsSet.clear();
             currentPartsConfigMap = {};
@@ -7137,23 +7876,57 @@
         });
 
         // Section 3: Profits & Losses Filter & Share Controls
+        function syncProfitFilterButtonsUI() {
+          const activeCls = 'py-2 px-3.5 rounded-xl font-bold text-xs sm:text-sm bg-indigo-600 text-white shadow-sm transition';
+          const idleCls = 'py-2 px-3.5 rounded-xl font-bold text-xs sm:text-sm bg-slate-100 text-slate-700 hover:bg-slate-200 transition';
+          document.getElementById('profitFilterSingleDayBtn').className = profitFilterMode === 'single' ? activeCls : idleCls;
+          document.getElementById('profitFilterRangeBtn').className = profitFilterMode === 'range' ? activeCls : idleCls;
+          const mBtn = document.getElementById('profitFilterMonthBtn');
+          if (mBtn) mBtn.className = profitFilterMode === 'month' ? activeCls : idleCls;
+          document.getElementById('singleDayPickerWrap').classList.toggle('hidden', profitFilterMode !== 'single');
+          document.getElementById('rangeDatePickerWrap').classList.toggle('hidden', profitFilterMode !== 'range');
+        }
+
         document.getElementById('profitFilterSingleDayBtn').addEventListener('click', () => {
           profitFilterMode = 'single';
-          document.getElementById('profitFilterSingleDayBtn').className = 'py-2 px-3.5 rounded-xl font-bold text-xs sm:text-sm bg-indigo-600 text-white shadow-sm transition';
-          document.getElementById('profitFilterRangeBtn').className = 'py-2 px-3.5 rounded-xl font-bold text-xs sm:text-sm bg-slate-100 text-slate-700 hover:bg-slate-200 transition';
-          document.getElementById('singleDayPickerWrap').classList.remove('hidden');
-          document.getElementById('rangeDatePickerWrap').classList.add('hidden');
+          syncProfitFilterButtonsUI();
           renderProfitsSection();
         });
 
         document.getElementById('profitFilterRangeBtn').addEventListener('click', () => {
           profitFilterMode = 'range';
-          document.getElementById('profitFilterRangeBtn').className = 'py-2 px-3.5 rounded-xl font-bold text-xs sm:text-sm bg-indigo-600 text-white shadow-sm transition';
-          document.getElementById('profitFilterSingleDayBtn').className = 'py-2 px-3.5 rounded-xl font-bold text-xs sm:text-sm bg-slate-100 text-slate-700 hover:bg-slate-200 transition';
-          document.getElementById('rangeDatePickerWrap').classList.remove('hidden');
-          document.getElementById('singleDayPickerWrap').classList.add('hidden');
+          syncProfitFilterButtonsUI();
           renderProfitsSection();
         });
+
+        const profitFilterMonthBtn = document.getElementById('profitFilterMonthBtn');
+        if (profitFilterMonthBtn) {
+          profitFilterMonthBtn.addEventListener('click', () => {
+            profitFilterMode = 'month';
+            syncProfitFilterButtonsUI();
+            renderProfitsSection();
+          });
+        }
+
+        const profitMonthSelector = document.getElementById('profitMonthSelector');
+        if (profitMonthSelector) {
+          profitMonthSelector.addEventListener('change', () => {
+            selectedProfitMonth = profitMonthSelector.value || getCurrentMonthISO();
+            profitFilterMode = 'month';
+            syncProfitFilterButtonsUI();
+            renderProfitsSection();
+          });
+        }
+
+        const jumpCurrentMonthBtn = document.getElementById('jumpCurrentMonthBtn');
+        if (jumpCurrentMonthBtn) {
+          jumpCurrentMonthBtn.addEventListener('click', () => {
+            selectedProfitMonth = getCurrentMonthISO();
+            profitFilterMode = 'month';
+            syncProfitFilterButtonsUI();
+            renderProfitsSection();
+          });
+        }
 
         document.getElementById('setProfitTodayQuickBtn').addEventListener('click', () => {
           document.getElementById('profitSingleDate').value = getTodayISO();
@@ -8042,13 +8815,9 @@
             showToast('يرجى كتابة اسم الموبايل ونوع القطعة', 'error');
             return;
           }
-          if (!wholesalerId) {
-            showToast('يرجى اختيار مركز الجملة الذي اشتريت منه القطعة', 'error');
-            return;
-          }
 
           if (!Array.isArray(state.partsCatalog)) state.partsCatalog = [];
-          const wObj = state.wholesalers.find(w => w.id === wholesalerId);
+          const wObj = wholesalerId ? state.wholesalers.find(w => w.id === wholesalerId) : null;
           const wholesalerName = wObj ? wObj.name : '';
 
           if (editId) {
@@ -8083,6 +8852,8 @@
             wholesalerId,
             wholesalerName,
             note,
+            isReferenceOnly: true,
+            payType: 'reference',
             date: getTodayISO()
           });
 
@@ -8121,6 +8892,8 @@
         });
 
         document.getElementById('partsCatalogSearchInput').addEventListener('input', renderPartsCatalogSection);
+        const srcFilterEl = document.getElementById('partsCatalogSourceFilter');
+        if (srcFilterEl) srcFilterEl.addEventListener('change', renderPartsCatalogSection);
         document.getElementById('partsCatalogTypeFilter').addEventListener('change', renderPartsCatalogSection);
         document.getElementById('partsCatalogWholesalerFilter').addEventListener('change', renderPartsCatalogSection);
         document.getElementById('exportPartsCatalogPdfBtn').addEventListener('click', openPartsCatalogPdfReport);
@@ -8173,10 +8946,12 @@
               const currentProfile = { ...state.profile };
               const currentTheme = state.theme;
               const currentAppearance = { ...state.appearance };
+              const currentAiSettings = { ...(state.aiSettings || defaultAiSettings) };
               state = JSON.parse(JSON.stringify(defaultState));
               state.profile = currentProfile;
               state.theme = currentTheme;
               state.appearance = currentAppearance;
+              state.aiSettings = currentAiSettings;
               activeWholesalerDetailId = null;
               saveState();
               renderAll();
@@ -8185,6 +8960,113 @@
           );
         });
       }
+
+      // Wire Customer Payment & AI Chat Event Listeners
+      (function initExtraFeatureEvents() {
+        const paidBtn = document.getElementById('customerPayPaidBtn');
+        const unpaidBtn = document.getElementById('customerPayUnpaidBtn');
+        const partialBtn = document.getElementById('customerPayPartialBtn');
+        const paidAmtInput = document.getElementById('customerPaidAmountInput');
+        const repairPriceInput = document.getElementById('repairTotalPrice');
+
+        if (paidBtn) paidBtn.addEventListener('click', () => setCustomerPayStatusUI('paid'));
+        if (unpaidBtn) unpaidBtn.addEventListener('click', () => setCustomerPayStatusUI('unpaid'));
+        if (partialBtn) partialBtn.addEventListener('click', () => setCustomerPayStatusUI('partial'));
+        if (paidAmtInput) paidAmtInput.addEventListener('input', updateCustomerPartialRemainingPreview);
+        if (repairPriceInput) repairPriceInput.addEventListener('input', updateCustomerPartialRemainingPreview);
+
+        const toggleSetupBtn = document.getElementById('toggleAiKeySetupBtn');
+        const setupCard = document.getElementById('aiKeySetupCard');
+        if (toggleSetupBtn && setupCard) {
+          toggleSetupBtn.addEventListener('click', () => {
+            const willOpen = setupCard.classList.contains('hidden');
+            setupCard.dataset.userToggled = willOpen ? 'open' : 'closed';
+            setupCard.classList.toggle('hidden', !willOpen);
+          });
+        }
+
+        const toggleVisBtn = document.getElementById('toggleAiKeyVisibilityBtn');
+        const keyInput = document.getElementById('aiApiKeyInput');
+        if (toggleVisBtn && keyInput) {
+          toggleVisBtn.addEventListener('click', () => {
+            keyInput.type = keyInput.type === 'password' ? 'text' : 'password';
+          });
+        }
+
+        const modelSelect = document.getElementById('aiModelSelect');
+        const customWrap = document.getElementById('aiCustomModelWrap');
+        if (modelSelect && customWrap) {
+          modelSelect.addEventListener('change', () => {
+            customWrap.classList.toggle('hidden', modelSelect.value !== 'custom');
+          });
+        }
+
+        const saveAiBtn = document.getElementById('saveAiSettingsBtn');
+        if (saveAiBtn) {
+          saveAiBtn.addEventListener('click', () => {
+            const keyVal = (document.getElementById('aiApiKeyInput')?.value || '').trim();
+            const modelVal = document.getElementById('aiModelSelect')?.value || 'gemini-2.5-flash';
+            const customVal = (document.getElementById('aiCustomModelInput')?.value || '').trim();
+            if (!keyVal) {
+              showToast('يرجى لصق مفتاح Gemini API Key أولاً', 'error');
+              return;
+            }
+            if (modelVal === 'custom' && !customVal) {
+              showToast('يرجى كتابة اسم النموذج المخصص', 'error');
+              return;
+            }
+            state.aiSettings = {
+              apiKey: keyVal,
+              model: modelVal,
+              customModel: customVal
+            };
+            if (setupCard) setupCard.dataset.userToggled = 'closed';
+            saveState();
+            renderAiSettingsUI();
+            playVipSound('cash');
+            showToast('تم حفظ مفتاح Gemini API وإعدادات النموذج بنجاح ✓');
+          });
+        }
+
+        const delAiKeyBtn = document.getElementById('deleteAiKeyBtn');
+        if (delAiKeyBtn) {
+          delAiKeyBtn.addEventListener('click', () => {
+            state.aiSettings = JSON.parse(JSON.stringify(defaultAiSettings));
+            if (setupCard) setupCard.dataset.userToggled = 'open';
+            saveState();
+            renderAiSettingsUI();
+            showToast('تم مسح مفتاح Gemini المحفوظ', 'info');
+          });
+        }
+
+        const clearChatBtn = document.getElementById('clearAiChatBtn');
+        if (clearChatBtn) {
+          clearChatBtn.addEventListener('click', () => {
+            aiChatHistory = [];
+            renderAiChatMessages();
+            showToast('تم مسح المحادثة', 'info');
+          });
+        }
+
+        document.querySelectorAll('[data-ai-quick]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const q = btn.getAttribute('data-ai-quick');
+            if (q) sendMessageToGeminiAI(q);
+          });
+        });
+
+        const aiForm = document.getElementById('aiChatForm');
+        if (aiForm) {
+          aiForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const inp = document.getElementById('aiChatInput');
+            const q = (inp?.value || '').trim();
+            if (!q) return;
+            inp.value = '';
+            sendMessageToGeminiAI(q);
+          });
+        }
+      })();
 
       // Initialize App
       initEvents();
