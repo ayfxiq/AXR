@@ -2445,7 +2445,7 @@
       <!-- شريط حالة الربط -->
       <div id="aiConnectionStatusBanner" class="bg-amber-50 border border-amber-200 rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs">
         <span id="aiConnectionStatusText" class="font-bold text-amber-900">⚠️ أضف مفتاح Gemini API Key لأول مرة فقط لتفعيل الدردشة مع بيانات محلك.</span>
-        <span id="aiActiveModelBadge" class="font-extrabold px-2.5 py-0.5 rounded-lg bg-white border border-slate-200 text-slate-700">gemini-2.5-flash</span>
+        <span id="aiActiveModelBadge" class="font-extrabold px-2.5 py-0.5 rounded-lg bg-white border border-slate-200 text-slate-700">gemini-3.8-flash</span>
       </div>
 
       <!-- بطاقة إعداد مفتاح Gemini API (تُحفظ لأول مرة وتُطوى تلقائياً) -->
@@ -2465,18 +2465,22 @@
             </div>
           </div>
           <div>
-            <label for="aiModelSelect" class="block text-xs font-bold text-slate-700 mb-1">نموذج الذكاء الاصطناعي (Gemini Model)</label>
+            <div class="flex items-center justify-between gap-2 mb-1">
+              <label for="aiModelSelect" class="block text-xs font-bold text-slate-700">نموذج الذكاء الاصطناعي (Gemini Model)</label>
+              <button type="button" id="fetchAvailableAiModelsBtn" class="text-[11px] font-bold text-purple-700 hover:underline">🔄 جلب النماذج المتاحة لمفتاحي</button>
+            </div>
             <select id="aiModelSelect" dir="ltr" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-xs sm:text-sm font-bold text-slate-900 focus:bg-white focus:border-purple-600 outline-none">
-              <option value="gemini-2.5-flash">gemini-2.5-flash (سريع ومجاني - مستحسن)</option>
-              <option value="gemini-2.5-pro">gemini-2.5-pro (تحليل أعمق)</option>
-              <option value="gemini-2.0-flash">gemini-2.0-flash (سريع وخفيف)</option>
+              <option value="gemini-3.8-flash">gemini-3.8-flash (الأحدث وسريع - مستحسن)</option>
+              <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (خفيف وسريع جداً)</option>
+              <option value="gemini-3.1-pro-preview">gemini-3.1-pro-preview (تحليل أعمق)</option>
+              <option value="gemini-3-flash-preview">gemini-3-flash-preview (بديل سريع)</option>
               <option value="custom">نموذج مخصص آخر...</option>
             </select>
           </div>
         </div>
         <div id="aiCustomModelWrap" class="hidden">
           <label for="aiCustomModelInput" class="block text-xs font-bold text-slate-700 mb-1">اكتب اسم النموذج المخصص (مثال: gemini-2.5-flash-lite)</label>
-          <input type="text" id="aiCustomModelInput" dir="ltr" placeholder="gemini-2.5-flash-lite" class="w-full sm:max-w-md rounded-xl border border-purple-300 bg-white px-3 py-2 text-xs sm:text-sm font-bold text-slate-900 outline-none focus:border-purple-600" />
+          <input type="text" id="aiCustomModelInput" dir="ltr" placeholder="gemini-3.8-flash" class="w-full sm:max-w-md rounded-xl border border-purple-300 bg-white px-3 py-2 text-xs sm:text-sm font-bold text-slate-900 outline-none focus:border-purple-600" />
         </div>
         <div class="flex flex-wrap items-center gap-2 pt-1">
           <button type="button" id="saveAiSettingsBtn" class="bg-purple-600 hover:bg-purple-700 text-white font-extrabold text-xs sm:text-sm px-5 py-2.5 rounded-xl shadow-sm transition">
@@ -2754,9 +2758,22 @@
 
       const defaultAiSettings = {
         apiKey: '',
-        model: 'gemini-2.5-flash',
+        model: 'gemini-3.8-flash',
         customModel: ''
       };
+
+      const AI_LEGACY_MODEL_MAP = {
+        'gemini-2.5-flash': 'gemini-3.8-flash',
+        'gemini-2.0-flash': 'gemini-3.8-flash',
+        'gemini-2.5-flash-lite': 'gemini-3.5-flash-lite',
+        'gemini-2.5-pro': 'gemini-3.1-pro-preview'
+      };
+
+      function migrateAiModelId(modelId) {
+        const m = (modelId || '').trim();
+        if (!m) return 'gemini-3.8-flash';
+        return AI_LEGACY_MODEL_MAP[m] || m;
+      }
 
       const defaultState = {
         theme: 'light',
@@ -6701,9 +6718,9 @@
       function getResolvedAiModel() {
         const ai = state.aiSettings || defaultAiSettings;
         if (ai.model === 'custom' && ai.customModel && ai.customModel.trim()) {
-          return ai.customModel.trim();
+          return migrateAiModelId(ai.customModel.trim());
         }
-        return (ai.model && ai.model !== 'custom') ? ai.model : 'gemini-2.5-flash';
+        return (ai.model && ai.model !== 'custom') ? migrateAiModelId(ai.model) : 'gemini-3.8-flash';
       }
 
       function renderAiSettingsUI() {
@@ -6723,7 +6740,14 @@
         if (modelBadge) modelBadge.textContent = modelName;
         if (keyInput && document.activeElement !== keyInput) keyInput.value = ai.apiKey || '';
         if (modelSelect && document.activeElement !== modelSelect) {
-          modelSelect.value = ai.model || 'gemini-2.5-flash';
+          const migrated = ai.model === 'custom' ? 'custom' : migrateAiModelId(ai.model || 'gemini-3.8-flash');
+          if (!Array.from(modelSelect.options).some(opt => opt.value === migrated) && migrated !== 'custom') {
+            const opt = document.createElement('option');
+            opt.value = migrated;
+            opt.textContent = migrated;
+            modelSelect.insertBefore(opt, modelSelect.lastElementChild);
+          }
+          modelSelect.value = migrated;
         }
         if (customInput && document.activeElement !== customInput) customInput.value = ai.customModel || '';
         if (customWrap) customWrap.classList.toggle('hidden', (modelSelect?.value || ai.model) !== 'custom');
@@ -6896,30 +6920,53 @@
         if (sendBtn) sendBtn.disabled = true;
 
         try {
-          const model = getResolvedAiModel();
-          const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+          const primaryModel = getResolvedAiModel();
+          const fallbackChain = [primaryModel, 'gemini-3.8-flash', 'gemini-3.5-flash-lite', 'gemini-3-flash-preview', 'gemini-3.1-pro-preview']
+            .filter((m, idx, arr) => m && arr.indexOf(m) === idx);
           const shopSnapshot = buildAiShopContextSummary();
-          const systemText = `أنت المساعد المحاسبي الذكي لمحل صيانة الموبايلات الخاص بالمستخدم (${state.profile?.name || 'أيمن'}). أجب دائماً باللهجة العراقية الواضحة والمختصرة وبأرقام دقيقة بالدينار العراقي (د.ع) بناءً حصراً على بيانات المحل الحقيقية التالية. إذا سألك عن "أطلب منو" فالمقصود customerDebtsList (ديون الزبائن غير الواصلة أو الجزئية). وإذا سألك عن "منو يطلبني" فالمقصود wholesalerDebtsList (ديون مراكز الجملة). لا تخترع أي رقم غير موجود بالبيانات.\n\nبيانات المحل الحية:
-${shopSnapshot}`;
+          const systemText = `أنت المساعد المحاسبي الذكي لمحل صيانة الموبايلات الخاص بالمستخدم (${state.profile?.name || 'أيمن'}). أجب دائماً باللهجة العراقية الواضحة والمختصرة وبأرقام دقيقة بالدينار العراقي (د.ع) بناءً حصراً على بيانات المحل الحقيقية التالية. إذا سألك عن "أطلب منو" فالمقصود customerDebtsList (ديون الزبائن غير الواصلة أو الجزئية). وإذا سألك عن "منو يطلبني" فالمقصود wholesalerDebtsList (ديون مراكز الجملة). لا تخترع أي رقم غير موجود بالبيانات.\n\nبيانات المحل الحية:\n${shopSnapshot}`;
 
           const contents = aiChatHistory.slice(-10).map(m => ({
             role: m.role === 'user' ? 'user' : 'model',
             parts: [{ text: m.text }]
           }));
 
-          const res = await fetch(url, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              systemInstruction: { parts: [{ text: systemText }] },
-              contents
-            })
-          });
+          let data = null;
+          let usedModel = primaryModel;
+          let lastErrMsg = '';
 
-          const data = await res.json();
-          if (!res.ok) {
-            const errMsg = data?.error?.message || `خطأ من الخادم (${res.status})`;
-            throw new Error(errMsg);
+          for (let i = 0; i < fallbackChain.length; i++) {
+            const candidateModel = fallbackChain[i];
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(candidateModel)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+            const res = await fetch(url, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                systemInstruction: { parts: [{ text: systemText }] },
+                contents
+              })
+            });
+            const json = await res.json();
+            if (res.ok) {
+              data = json;
+              usedModel = candidateModel;
+              break;
+            }
+            lastErrMsg = json?.error?.message || `خطأ من الخادم (${res.status})`;
+            const isModelRetiredOrMissing = res.status === 404 || /no longer available|not found|deprecated/i.test(lastErrMsg);
+            if (!isModelRetiredOrMissing) {
+              throw new Error(lastErrMsg);
+            }
+          }
+
+          if (!data) {
+            throw new Error(lastErrMsg || 'تعذر الوصول إلى أي نموذج متاح حالياً');
+          }
+
+          if (usedModel !== (state.aiSettings?.model || '')) {
+            state.aiSettings = { ...(state.aiSettings || defaultAiSettings), model: usedModel };
+            saveState();
+            renderAiSettingsUI();
           }
 
           const reply = data?.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('\n').trim()
@@ -9005,7 +9052,7 @@ ${shopSnapshot}`;
         if (saveAiBtn) {
           saveAiBtn.addEventListener('click', () => {
             const keyVal = (document.getElementById('aiApiKeyInput')?.value || '').trim();
-            const modelVal = document.getElementById('aiModelSelect')?.value || 'gemini-2.5-flash';
+            const modelVal = document.getElementById('aiModelSelect')?.value || 'gemini-3.8-flash';
             const customVal = (document.getElementById('aiCustomModelInput')?.value || '').trim();
             if (!keyVal) {
               showToast('يرجى لصق مفتاح Gemini API Key أولاً', 'error');
@@ -9036,6 +9083,40 @@ ${shopSnapshot}`;
             saveState();
             renderAiSettingsUI();
             showToast('تم مسح مفتاح Gemini المحفوظ', 'info');
+          });
+        }
+
+        const fetchModelsBtn = document.getElementById('fetchAvailableAiModelsBtn');
+        if (fetchModelsBtn) {
+          fetchModelsBtn.addEventListener('click', async () => {
+            const keyVal = (document.getElementById('aiApiKeyInput')?.value || state.aiSettings?.apiKey || '').trim();
+            if (!keyVal) {
+              showToast('ألصق مفتاح Gemini API Key أولاً حتى أجلبلك النماذج المتاحة', 'error');
+              return;
+            }
+            fetchModelsBtn.textContent = '⏳ جاري الجلب...';
+            try {
+              const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(keyVal)}`);
+              const json = await res.json();
+              if (!res.ok) throw new Error(json?.error?.message || `خطأ (${res.status})`);
+              const models = (json.models || [])
+                .filter(m => Array.isArray(m.supportedGenerationMethods) && m.supportedGenerationMethods.includes('generateContent'))
+                .map(m => String(m.name || '').replace(/^models\//, ''))
+                .filter(name => /^gemini/i.test(name));
+              if (models.length === 0) {
+                showToast('لم يتم العثور على نماذج دردشة متاحة لهذا المفتاح', 'error');
+              } else if (modelSelect) {
+                const prev = modelSelect.value;
+                modelSelect.innerHTML = models.map(m => `<option value="${escapeHtml(m)}">${escapeHtml(m)}</option>`).join('') +
+                  `<option value="custom">نموذج مخصص آخر...</option>`;
+                if (models.includes(prev)) modelSelect.value = prev;
+                showToast(`تم جلب ${models.length} نموذج متاح لمفتاحك ✓`);
+              }
+            } catch (err) {
+              showToast(`تعذر جلب النماذج: ${err?.message || 'تحقق من المفتاح والإنترنت'}`, 'error');
+            } finally {
+              fetchModelsBtn.textContent = '🔄 جلب النماذج المتاحة لمفتاحي';
+            }
           });
         }
 
