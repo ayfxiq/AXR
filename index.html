@@ -2612,6 +2612,33 @@
     </div>
   </div>
 
+  <!-- Modal: تحصيل حساب الزبون مع تحديد تاريخ وصول المبلغ (يُضاف لربح يوم الوصول) -->
+  <div id="collectCustomerPaymentModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-xl border border-slate-200 max-w-md w-full p-5 space-y-4">
+      <div class="flex items-center justify-between gap-2 pb-2 border-b border-slate-100">
+        <h3 class="text-base sm:text-lg font-extrabold text-slate-900">💰 تحصيل حساب زبون (إضافة لربح يوم الوصول)</h3>
+        <button type="button" id="closeCollectCustomerModalBtn" class="text-slate-400 hover:text-slate-700 font-bold text-lg px-2">×</button>
+      </div>
+      <div id="collectCustomerModalInfo" class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs space-y-1 text-slate-700"></div>
+      <form id="collectCustomerPaymentForm" class="space-y-3">
+        <input type="hidden" id="collectCustomerDeviceId" value="" />
+        <div>
+          <label for="collectCustomerAmountInput" class="block text-xs font-bold text-slate-700 mb-1">المبلغ الواصل الآن من الزبون (د.ع) *</label>
+          <input type="number" id="collectCustomerAmountInput" required min="1" step="any" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 font-extrabold text-slate-900 focus:bg-white focus:border-emerald-600 outline-none" />
+          <p class="text-[11px] text-slate-500 mt-1">يمكنك إدخال كامل المتبقي أو دفعة جزئية جديدة</p>
+        </div>
+        <div>
+          <label for="collectCustomerDateInput" class="block text-xs font-bold text-slate-700 mb-1">تاريخ وصول المبلغ (سيُضاف تلقائياً للربح الصافي لهذا اليوم) *</label>
+          <input type="date" id="collectCustomerDateInput" required class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 font-bold text-slate-900 focus:bg-white focus:border-emerald-600 outline-none" />
+        </div>
+        <div class="flex items-center justify-end gap-2 pt-2">
+          <button type="button" id="cancelCollectCustomerModalBtn" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs sm:text-sm transition">إلغاء</button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs sm:text-sm shadow-sm transition">تأكيد التحصيل وإضافته لربح اليوم ✓</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- Custom Confirmation Modal (Sandbox-Safe, replaces window.confirm) -->
   <div id="customConfirmModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl shadow-xl border border-slate-200 max-w-md w-full p-5 space-y-4">
@@ -3088,6 +3115,11 @@
         const set = new Set([getCurrentMonthISO()]);
         (state.devices || []).forEach(d => {
           if (d.date && d.date.length >= 7) set.add(d.date.slice(0, 7));
+          if (Array.isArray(d.customerPayments)) {
+            d.customerPayments.forEach(p => {
+              if (p && p.date && p.date.length >= 7) set.add(p.date.slice(0, 7));
+            });
+          }
         });
         Object.keys(state.dailyShares || {}).forEach(dt => {
           if (dt && dt.length >= 7) set.add(dt.slice(0, 7));
@@ -3098,14 +3130,108 @@
         return Array.from(set).sort((a, b) => b.localeCompare(a));
       }
 
+      function getDeviceCustomerPaymentsList(dev) {
+        return (dev && Array.isArray(dev.customerPayments)) ? dev.customerPayments : [];
+      }
+
+      function getDeviceInitialPaidOnRepairDay(dev) {
+        if (!dev) return 0;
+        const total = Number(dev.repairPrice) || 0;
+        if (typeof dev.initialPaidAmount === 'number' && !isNaN(dev.initialPaidAmount)) {
+          return Math.max(0, Math.min(total, dev.initialPaidAmount));
+        }
+        const subsequentSum = getDeviceCustomerPaymentsList(dev).reduce((s, p) => s + (Number(p.amount) || 0), 0);
+        const status = dev.customerPayStatus || 'paid';
+        if (status === 'paid') return Math.max(0, total - subsequentSum);
+        if (status === 'unpaid') return 0;
+        const paid = Math.max(0, Number(dev.customerPaidAmount) || 0);
+        return Math.max(0, Math.min(total, paid - subsequentSum));
+      }
+
+      function getDeviceTotalPaidByCustomer(dev) {
+        if (!dev) return 0;
+        const total = Number(dev.repairPrice) || 0;
+        const initPaid = getDeviceInitialPaidOnRepairDay(dev);
+        const subsequentSum = getDeviceCustomerPaymentsList(dev).reduce((s, p) => s + (Number(p.amount) || 0), 0);
+        return Math.min(total, Math.max(0, initPaid + subsequentSum));
+      }
+
       function getDeviceCustomerRemaining(dev) {
         if (!dev) return 0;
         const total = Number(dev.repairPrice) || 0;
-        const status = dev.customerPayStatus || 'paid';
-        if (status === 'paid') return 0;
-        if (status === 'unpaid') return Math.max(0, total);
-        const paid = Math.max(0, Number(dev.customerPaidAmount) || 0);
-        return Math.max(0, total - paid);
+        return Math.max(0, total - getDeviceTotalPaidByCustomer(dev));
+      }
+
+      function getDeviceCashNetOnRepairDay(dev) {
+        if (!dev) return 0;
+        const initPaid = getDeviceInitialPaidOnRepairDay(dev);
+        const partCost = dev.needsParts ? (Number(dev.partCost) || 0) : 0;
+        return initPaid - partCost;
+      }
+
+      function getCustomerCollectionsMatching(predicateFn) {
+        const items = [];
+        let total = 0;
+        (state.devices || []).forEach(dev => {
+          getDeviceCustomerPaymentsList(dev).forEach(p => {
+            if (p && p.date && predicateFn(p.date)) {
+              const amt = Number(p.amount) || 0;
+              total += amt;
+              items.push({ dev, payment: p, amount: amt });
+            }
+          });
+        });
+        return { total, items };
+      }
+
+      function getCashSummaryForPredicate(datePredicateFn, shopExpAmount) {
+        const repairedDevs = (state.devices || []).filter(d => d.date && datePredicateFn(d.date));
+        let repairDayReceived = 0;
+        let totalParts = 0;
+        repairedDevs.forEach(d => {
+          repairDayReceived += getDeviceInitialPaidOnRepairDay(d);
+          totalParts += d.needsParts ? (Number(d.partCost) || 0) : 0;
+        });
+        const collections = getCustomerCollectionsMatching(datePredicateFn);
+        const totalCashRevenue = repairDayReceived + collections.total;
+        const shopExp = Number(shopExpAmount) || 0;
+        const netProfit = totalCashRevenue - totalParts - shopExp;
+        return {
+          repairedDevs,
+          repairDayReceived,
+          collectionsTotal: collections.total,
+          collectionsItems: collections.items,
+          totalCashRevenue,
+          totalParts,
+          shopExp,
+          netProfit
+        };
+      }
+
+      function getCashSummaryForDate(dateStr) {
+        return getCashSummaryForPredicate(dt => dt === dateStr, getShopExpensesForDate(dateStr));
+      }
+
+      function getCashSummaryForRange(startDate, endDate) {
+        return getCashSummaryForPredicate(dt => dt >= startDate && dt <= endDate, getShopExpensesForRange(startDate, endDate));
+      }
+
+      function getCashSummaryForMonth(ym) {
+        const pred = ym === 'all' ? (() => true) : (dt => dt.startsWith(ym));
+        return getCashSummaryForPredicate(pred, getShopExpensesForMonth(ym));
+      }
+
+      function getCashSummaryForActiveProfitsFilter() {
+        if (profitFilterMode === 'single') {
+          const d = document.getElementById('profitSingleDate').value || getTodayISO();
+          return getCashSummaryForDate(d);
+        } else if (profitFilterMode === 'month') {
+          return getCashSummaryForMonth(selectedProfitMonth);
+        } else {
+          const s = document.getElementById('profitStartDate').value || '0000-00-00';
+          const e = document.getElementById('profitEndDate').value || '9999-12-31';
+          return getCashSummaryForRange(s, e);
+        }
       }
 
       function getAllCustomerOwedList() {
@@ -3114,7 +3240,7 @@
             device: d,
             remaining: getDeviceCustomerRemaining(d),
             status: d.customerPayStatus || 'paid',
-            paidAmount: d.customerPayStatus === 'partial' ? (Number(d.customerPaidAmount) || 0) : (d.customerPayStatus === 'unpaid' ? 0 : (Number(d.repairPrice) || 0))
+            paidAmount: getDeviceTotalPaidByCustomer(d)
           }))
           .filter(x => x.remaining > 0);
       }
@@ -3162,14 +3288,11 @@
           }
         }
         updateCustomerPartialRemainingPreview();
+        if (typeof updateNetProfitPreview === 'function') updateNetProfitPreview();
       }
 
       function getDayNetProfitAfterShopExpenses(dateStr) {
-        const devicesNet = state.devices
-          .filter(d => d.date === dateStr)
-          .reduce((sum, d) => sum + (Number(d.netProfit) || 0), 0);
-        const shopExp = getShopExpensesForDate(dateStr);
-        return devicesNet - shopExp;
+        return getCashSummaryForDate(dateStr).netProfit;
       }
 
       function getPartnersConfig() {
@@ -4958,15 +5081,31 @@
       function updateNetProfitPreview() {
         const repairPrice = Number(document.getElementById('repairTotalPrice').value) || 0;
         const partCost = currentNeedsParts ? (Number(document.getElementById('partCostInput').value) || 0) : 0;
-        const net = repairPrice - partCost;
+        let receivedToday = repairPrice;
+        if (currentCustomerPayStatus === 'unpaid') {
+          receivedToday = 0;
+        } else if (currentCustomerPayStatus === 'partial') {
+          receivedToday = Math.min(repairPrice, Math.max(0, Number(document.getElementById('customerPaidAmountInput')?.value) || 0));
+        }
+        const netToday = receivedToday - partCost;
 
         const display = document.getElementById('netProfitDisplay');
         const card = document.getElementById('netProfitPreviewCard');
         const badge = document.getElementById('netProfitFormulaBadge');
 
-        display.textContent = formatCurrency(net);
+        display.textContent = formatCurrency(netToday);
 
-        if (net < 0) {
+        if (currentCustomerPayStatus === 'unpaid') {
+          card.className = 'rounded-2xl border-2 border-amber-200 bg-amber-50/70 p-3.5 flex flex-col justify-center';
+          display.className = `money-blur-target text-xl sm:text-2xl font-extrabold mt-1 ${netToday < 0 ? 'text-rose-700' : 'text-amber-800'}`;
+          badge.className = 'text-[11px] px-2 py-0.5 rounded-md bg-amber-200/80 text-amber-950 font-semibold';
+          badge.textContent = 'الحساب مو واصل — يُضاف الربح يوم التحصيل';
+        } else if (currentCustomerPayStatus === 'partial' && receivedToday < repairPrice) {
+          card.className = 'rounded-2xl border-2 border-amber-200 bg-amber-50/70 p-3.5 flex flex-col justify-center';
+          display.className = `money-blur-target text-xl sm:text-2xl font-extrabold mt-1 ${netToday < 0 ? 'text-rose-700' : 'text-amber-800'}`;
+          badge.className = 'text-[11px] px-2 py-0.5 rounded-md bg-amber-200/80 text-amber-950 font-semibold';
+          badge.textContent = `محسوب على الواصل فقط (${formatCurrency(receivedToday)}) والباقي يوم وصوله`;
+        } else if (netToday < 0) {
           card.className = 'rounded-2xl border-2 border-rose-200 bg-rose-50/70 p-3.5 flex flex-col justify-center';
           display.className = 'money-blur-target text-xl sm:text-2xl font-extrabold text-rose-700 mt-1';
           badge.className = 'text-[11px] px-2 py-0.5 rounded-md bg-rose-200/70 text-rose-900 font-semibold';
@@ -5123,8 +5262,8 @@
 
         const { filtered } = getFilteredDevicesInNewDeviceTab();
 
-        const totalRev = filtered.reduce((sum, d) => sum + (Number(d.repairPrice) || 0), 0);
-        const totalNet = filtered.reduce((sum, d) => sum + (Number(d.netProfit) || 0), 0);
+        const totalRev = filtered.reduce((sum, d) => sum + getDeviceTotalPaidByCustomer(d), 0);
+        const totalNet = filtered.reduce((sum, d) => sum + getDeviceCashNetOnRepairDay(d), 0);
         const owedListAll = getAllCustomerOwedList();
         const totalOwedAll = owedListAll.reduce((sum, x) => sum + x.remaining, 0);
         document.getElementById('filteredDevicesCountText').textContent = `${filtered.length} أجهزة`;
@@ -5189,21 +5328,35 @@
             `;
           }
 
-          const custStatus = d.customerPayStatus || 'paid';
           const custRem = getDeviceCustomerRemaining(d);
-          const custPaid = custStatus === 'partial' ? (Number(d.customerPaidAmount) || 0) : (custStatus === 'unpaid' ? 0 : (Number(d.repairPrice) || 0));
+          const custPaid = getDeviceTotalPaidByCustomer(d);
+          const initPaidDay = getDeviceInitialPaidOnRepairDay(d);
+          const cashNetDay = getDeviceCashNetOnRepairDay(d);
+          const cPayments = getDeviceCustomerPaymentsList(d);
+          const custStatus = custRem <= 0 ? 'paid' : (custPaid > 0 ? 'partial' : 'unpaid');
+          const dayNetClass = cashNetDay >= 0 ? 'text-emerald-700 bg-emerald-50 border-emerald-200' : 'text-rose-700 bg-rose-50 border-rose-200';
           let customerPayBadgeHtml = `<span class="text-[11px] px-2 py-0.5 rounded-md bg-emerald-50 border border-emerald-200 text-emerald-800 font-bold">✓ واصل بالكامل</span>`;
           if (custStatus === 'unpaid' && custRem > 0) {
             customerPayBadgeHtml = `
-              <span class="text-[11px] px-2 py-0.5 rounded-md bg-rose-100 border border-rose-300 text-rose-800 font-extrabold">⏳ مو واصل — أطلبه ${formatCurrency(custRem)}</span>
-              <button type="button" data-collect-customer-full="${escapeHtml(d.id)}" class="text-[11px] px-2.5 py-0.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold shadow-sm transition">تحصيل كامل المبلغ ✓</button>
+              <span class="text-[11px] px-2 py-0.5 rounded-md bg-rose-100 border border-rose-300 text-rose-800 font-extrabold">⏳ مو واصل — أطلبه ${formatCurrency(custRem)} (لا يُحسب بربح اليوم)</span>
+              <button type="button" data-open-collect-customer="${escapeHtml(d.id)}" class="text-[11px] px-2.5 py-0.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold shadow-sm transition">تحصيل مبلغ / كامل ✓</button>
             `;
           } else if (custStatus === 'partial' && custRem > 0) {
             customerPayBadgeHtml = `
               <span class="text-[11px] px-2 py-0.5 rounded-md bg-amber-100 border border-amber-300 text-amber-900 font-extrabold">🌓 واصل ${formatCurrency(custPaid)} — باقي ${formatCurrency(custRem)}</span>
-              <button type="button" data-collect-customer-full="${escapeHtml(d.id)}" class="text-[11px] px-2.5 py-0.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold shadow-sm transition">تحصيل المتبقي ✓</button>
+              <button type="button" data-open-collect-customer="${escapeHtml(d.id)}" class="text-[11px] px-2.5 py-0.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold shadow-sm transition">تحصيل المتبقي ✓</button>
             `;
           }
+          const cPaymentsHtml = cPayments.length > 0 ? `
+            <div class="flex flex-wrap items-center gap-1.5 mt-1">
+              ${cPayments.map(p => `
+                <span class="inline-flex items-center gap-1 text-[10px] px-2 py-0.5 rounded-md bg-emerald-50 border border-emerald-200 text-emerald-800 font-bold">
+                  <span>💵 وصل ${formatCurrency(p.amount)} بيوم ${escapeHtml(p.date)}</span>
+                  <button type="button" data-undo-customer-payment="${escapeHtml(d.id)}" data-payment-id="${escapeHtml(p.id)}" class="text-rose-600 hover:text-rose-800 font-extrabold px-0.5" title="إلغاء هذه الدفعة">×</button>
+                </span>
+              `).join('')}
+            </div>
+          ` : '';
           const customerNameHtml = d.customerName
             ? `<span class="text-[11px] px-2 py-0.5 rounded-md bg-sky-50 border border-sky-200 text-sky-900 font-bold">👤 ${escapeHtml(d.customerName)}</span>`
             : '';
@@ -5220,14 +5373,15 @@
                 <div class="flex flex-wrap items-center gap-1.5">
                   ${customerPayBadgeHtml}
                 </div>
+                ${cPaymentsHtml}
                 ${partBadge}
               </div>
 
               <div class="flex items-center justify-between sm:justify-end gap-2.5 pt-2 sm:pt-0 border-t sm:border-t-0 border-slate-100 shrink-0">
                 <div class="text-right sm:text-left">
                   <span class="block text-[11px] text-slate-400">سعر التصليح: <strong class="money-blur-target text-slate-700">${formatCurrency(d.repairPrice)}</strong></span>
-                  <span class="money-blur-target inline-block mt-0.5 text-xs font-extrabold px-2 py-0.5 rounded-lg border ${netClass}">
-                    الصافي: ${formatCurrency(d.netProfit)}
+                  <span class="money-blur-target inline-block mt-0.5 text-xs font-extrabold px-2 py-0.5 rounded-lg border ${custRem > 0 || cPayments.length > 0 ? dayNetClass : netClass}">
+                    ${custRem > 0 || cPayments.length > 0 ? `صافي يوم التصليح: ${formatCurrency(cashNetDay)}` : `الصافي: ${formatCurrency(d.netProfit)}`}
                   </span>
                 </div>
                 <div class="flex items-center gap-1">
@@ -5504,18 +5658,12 @@
           sel.value = selectedProfitMonth;
         }
 
-        const monthDevs = selectedProfitMonth === 'all'
-          ? state.devices
-          : state.devices.filter(d => d.date && d.date.startsWith(selectedProfitMonth));
-
-        let mRev = 0, mParts = 0, mDevNet = 0;
-        monthDevs.forEach(d => {
-          mRev += Number(d.repairPrice) || 0;
-          mParts += d.needsParts ? (Number(d.partCost) || 0) : 0;
-          mDevNet += Number(d.netProfit) || 0;
-        });
-        const mShopExp = getShopExpensesForMonth(selectedProfitMonth);
-        const mNet = mDevNet - mShopExp;
+        const mSummary = getCashSummaryForMonth(selectedProfitMonth);
+        const monthDevs = mSummary.repairedDevs;
+        const mRev = mSummary.totalCashRevenue;
+        const mParts = mSummary.totalParts;
+        const mShopExp = mSummary.shopExp;
+        const mNet = mSummary.netProfit;
 
         let mApprovedMyShare = 0;
         Object.keys(state.dailyShares || {}).forEach(dt => {
@@ -5572,22 +5720,18 @@
 
       function renderProfitsSection() {
         renderProfitMonthSelectorAndSummary();
-        const list = getFilteredDevicesForProfits();
-        let totalRev = 0;
-        let totalParts = 0;
-        let devicesNet = 0;
-
-        list.forEach(d => {
-          totalRev += Number(d.repairPrice) || 0;
-          totalParts += d.needsParts ? (Number(d.partCost) || 0) : 0;
-          devicesNet += Number(d.netProfit) || 0;
-        });
-
-        const shopExpTotal = getFilteredShopExpensesAmountForProfits();
-        const totalNet = devicesNet - shopExpTotal;
+        const cashSum = getCashSummaryForActiveProfitsFilter();
+        const list = cashSum.repairedDevs;
+        const totalRev = cashSum.totalCashRevenue;
+        const totalParts = cashSum.totalParts;
+        const shopExpTotal = cashSum.shopExp;
+        const totalNet = cashSum.netProfit;
 
         document.getElementById('profitTotalRevenue').textContent = formatCurrency(totalRev);
-        document.getElementById('profitDevicesCount').textContent = `${list.length} جهاز مصلح`;
+        const colNote = cashSum.collectionsTotal > 0
+          ? ` + ${cashSum.collectionsItems.length} تحصيل دين (${formatCurrency(cashSum.collectionsTotal)})`
+          : '';
+        document.getElementById('profitDevicesCount').textContent = `${list.length} جهاز مصلح${colNote}`;
         document.getElementById('profitTotalPartsCost').textContent = formatCurrency(totalParts);
         document.getElementById('profitTotalNet').textContent = formatCurrency(totalNet);
 
@@ -5670,9 +5814,7 @@
       function updateShareSplitPreview(totalNetOverride, sourceChanged = 'my') {
         let totalNet = totalNetOverride;
         if (totalNet === undefined) {
-          const list = getFilteredDevicesForProfits();
-          const devicesNet = list.reduce((sum, d) => sum + (Number(d.netProfit) || 0), 0);
-          totalNet = devicesNet - getFilteredShopExpensesAmountForProfits();
+          totalNet = getCashSummaryForActiveProfitsFilter().netProfit;
         }
 
         const pCfg = getPartnersConfig();
@@ -6802,22 +6944,19 @@
         const months = getAvailableMonthsList();
 
         const monthlyStats = months.slice(0, 12).map(ym => {
-          const devs = state.devices.filter(d => d.date && d.date.startsWith(ym));
-          const rev = devs.reduce((s, d) => s + (Number(d.repairPrice) || 0), 0);
-          const parts = devs.reduce((s, d) => s + (d.needsParts ? (Number(d.partCost) || 0) : 0), 0);
-          const devNet = devs.reduce((s, d) => s + (Number(d.netProfit) || 0), 0);
-          const shopExp = getShopExpensesForMonth(ym);
+          const ms = getCashSummaryForMonth(ym);
           let approvedMyShare = 0;
           Object.keys(state.dailyShares || {}).forEach(dt => {
             if (dt && dt.startsWith(ym)) approvedMyShare += Number(state.dailyShares[dt]?.myShare) || 0;
           });
           return {
             month: ym,
-            devicesCount: devs.length,
-            revenue: rev,
-            partsCost: parts,
-            shopExpenses: shopExp,
-            shopNetProfit: devNet - shopExp,
+            devicesCount: ms.repairedDevs.length,
+            cashRevenue: ms.totalCashRevenue,
+            lateCustomerCollections: ms.collectionsTotal,
+            partsCost: ms.totalParts,
+            shopExpenses: ms.shopExp,
+            shopNetProfit: ms.netProfit,
             myApprovedShare: approvedMyShare
           };
         });
@@ -7528,16 +7667,17 @@
           const customerName = (document.getElementById('deviceCustomerName')?.value || '').trim();
           const repairPrice = Number(document.getElementById('repairTotalPrice').value) || 0;
           let customerPayStatus = currentCustomerPayStatus || 'paid';
-          let customerPaidAmount = repairPrice;
+          let initialPaidAmount = repairPrice;
           if (customerPayStatus === 'unpaid') {
-            customerPaidAmount = 0;
+            initialPaidAmount = 0;
           } else if (customerPayStatus === 'partial') {
-            customerPaidAmount = Math.max(0, Number(document.getElementById('customerPaidAmountInput')?.value) || 0);
-            if (customerPaidAmount >= repairPrice) {
+            initialPaidAmount = Math.max(0, Number(document.getElementById('customerPaidAmountInput')?.value) || 0);
+            if (initialPaidAmount >= repairPrice) {
               customerPayStatus = 'paid';
-              customerPaidAmount = repairPrice;
+              initialPaidAmount = repairPrice;
             }
           }
+          let customerPaidAmount = initialPaidAmount;
 
           if (!model || !fault) {
             showToast('يرجى إدخال نوع الموبايل ونوع العطل', 'error');
@@ -7598,14 +7738,20 @@
             const idx = state.devices.findIndex(d => d.id === editId);
             if (idx !== -1) {
               const oldDate = state.devices[idx].date;
+              const existingPayments = Array.isArray(state.devices[idx].customerPayments) ? state.devices[idx].customerPayments : [];
+              const subsequentPaid = existingPayments.reduce((s, p) => s + (Number(p.amount) || 0), 0);
+              const totalPaidAfterEdit = Math.min(repairPrice, initialPaidAmount + subsequentPaid);
+              const resolvedStatusAfterEdit = totalPaidAfterEdit >= repairPrice ? 'paid' : (totalPaidAfterEdit > 0 ? 'partial' : 'unpaid');
               state.devices[idx] = {
                 ...state.devices[idx],
                 model,
                 fault,
                 date,
                 customerName,
-                customerPayStatus,
-                customerPaidAmount,
+                initialPaidAmount,
+                customerPayments: existingPayments,
+                customerPayStatus: resolvedStatusAfterEdit,
+                customerPaidAmount: totalPaidAfterEdit,
                 needsParts: currentNeedsParts,
                 partsItems: currentNeedsParts ? partsItems : [],
                 partName,
@@ -7627,6 +7773,8 @@
               fault,
               date,
               customerName,
+              initialPaidAmount,
+              customerPayments: [],
               customerPayStatus,
               customerPaidAmount,
               needsParts: currentNeedsParts,
@@ -7675,17 +7823,44 @@
 
         // Edit / Delete Device Delegation
         document.getElementById('devicesListContainer').addEventListener('click', (e) => {
-          const collectBtn = e.target.closest('[data-collect-customer-full]');
-          if (collectBtn) {
-            const devId = collectBtn.getAttribute('data-collect-customer-full');
+          const openCollectBtn = e.target.closest('[data-open-collect-customer]');
+          if (openCollectBtn) {
+            const devId = openCollectBtn.getAttribute('data-open-collect-customer');
             const dev = state.devices.find(d => d.id === devId);
             if (!dev) return;
-            dev.customerPayStatus = 'paid';
-            dev.customerPaidAmount = Number(dev.repairPrice) || 0;
+            const rem = getDeviceCustomerRemaining(dev);
+            const paidSoFar = getDeviceTotalPaidByCustomer(dev);
+            document.getElementById('collectCustomerDeviceId').value = dev.id;
+            document.getElementById('collectCustomerAmountInput').value = rem;
+            document.getElementById('collectCustomerAmountInput').max = rem;
+            document.getElementById('collectCustomerDateInput').value = getTodayISO();
+            document.getElementById('collectCustomerModalInfo').innerHTML = `
+              <div><strong>الجهاز:</strong> ${escapeHtml(dev.model)} (${escapeHtml(dev.fault)})</div>
+              ${dev.customerName ? `<div><strong>الزبون:</strong> ${escapeHtml(dev.customerName)}</div>` : ''}
+              <div><strong>تاريخ التصليح:</strong> ${escapeHtml(dev.date)} | <strong>سعر التصليح:</strong> ${formatCurrency(dev.repairPrice)}</div>
+              <div><strong>الواصل سابقاً:</strong> <span class="text-emerald-700 font-bold">${formatCurrency(paidSoFar)}</span> | <strong>المتبقي بذمة الزبون:</strong> <span class="text-rose-700 font-extrabold">${formatCurrency(rem)}</span></div>
+            `;
+            document.getElementById('collectCustomerPaymentModal').classList.remove('hidden');
+            return;
+          }
+
+          const undoPayBtn = e.target.closest('[data-undo-customer-payment]');
+          if (undoPayBtn) {
+            const devId = undoPayBtn.getAttribute('data-undo-customer-payment');
+            const payId = undoPayBtn.getAttribute('data-payment-id');
+            const dev = state.devices.find(d => d.id === devId);
+            if (!dev || !Array.isArray(dev.customerPayments)) return;
+            const targetPay = dev.customerPayments.find(p => p.id === payId);
+            const payDate = targetPay ? targetPay.date : null;
+            dev.customerPayments = dev.customerPayments.filter(p => p.id !== payId);
+            const totalPaidNow = getDeviceTotalPaidByCustomer(dev);
+            dev.customerPaidAmount = totalPaidNow;
+            dev.customerPayStatus = totalPaidNow >= (Number(dev.repairPrice) || 0) ? 'paid' : (totalPaidNow > 0 ? 'partial' : 'unpaid');
+            syncDailyShareForDate(dev.date);
+            if (payDate) syncDailyShareForDate(payDate);
             saveState();
-            playVipSound('cash');
             renderAll();
-            showToast(`تم تحصيل حساب الزبون بالكامل لجهاز (${dev.model}) ✓`);
+            showToast('تم إلغاء دفعة التحصيل وتحديث ربح اليوم ✓', 'info');
             return;
           }
 
@@ -7702,9 +7877,11 @@
             document.getElementById('repairTotalPrice').value = dev.repairPrice;
             const cNameEl = document.getElementById('deviceCustomerName');
             if (cNameEl) cNameEl.value = dev.customerName || '';
+            const initPaidVal = getDeviceInitialPaidOnRepairDay(dev);
+            const initStatusVal = initPaidVal >= (Number(dev.repairPrice) || 0) ? 'paid' : (initPaidVal > 0 ? 'partial' : 'unpaid');
             const cPaidEl = document.getElementById('customerPaidAmountInput');
-            if (cPaidEl) cPaidEl.value = dev.customerPayStatus === 'partial' ? (Number(dev.customerPaidAmount) || 0) : '';
-            setCustomerPayStatusUI(dev.customerPayStatus || 'paid');
+            if (cPaidEl) cPaidEl.value = initStatusVal === 'partial' ? initPaidVal : '';
+            setCustomerPayStatusUI(initStatusVal);
 
             selectedPartsSet.clear();
             currentPartsConfigMap = {};
@@ -7989,9 +8166,7 @@
           btn.addEventListener('click', () => {
             const ratio = Number(btn.getAttribute('data-share-ratio')) || 0;
             lastSelectedRatio = ratio;
-            const list = getFilteredDevicesForProfits();
-            const devicesNet = list.reduce((sum, d) => sum + (Number(d.netProfit) || 0), 0);
-            const totalNet = devicesNet - getFilteredShopExpensesAmountForProfits();
+            const totalNet = getCashSummaryForActiveProfitsFilter().netProfit;
             const calc = Math.round(totalNet * ratio);
             document.getElementById('myShareAmountInput').value = calc;
             playVipSound('click');
@@ -8003,9 +8178,7 @@
         document.querySelectorAll('[data-multi-split]').forEach(btn => {
           btn.addEventListener('click', () => {
             const mode = btn.getAttribute('data-multi-split');
-            const list = getFilteredDevicesForProfits();
-            const devicesNet = list.reduce((sum, d) => sum + (Number(d.netProfit) || 0), 0);
-            const totalNet = devicesNet - getFilteredShopExpensesAmountForProfits();
+            const totalNet = getCashSummaryForActiveProfitsFilter().netProfit;
 
             const myInput = document.getElementById('myShareAmountInput');
             const p2Input = document.getElementById('partner2ShareAmountInput');
@@ -8094,12 +8267,14 @@
             launchVipConfetti();
             showToast(`تم اعتماد حصتك (${formatCurrency(myShareVal)}) وحصص الأطراف ليوم ${dateStr} وإضافتها إلى جيبي!`);
           } else {
-            const list = getFilteredDevicesForProfits();
-            const devicesNet = list.reduce((sum, d) => sum + (Number(d.netProfit) || 0), 0);
-            const totalNet = devicesNet - getFilteredShopExpensesAmountForProfits();
+            const cashSum = getCashSummaryForActiveProfitsFilter();
+            const totalNet = cashSum.netProfit;
             const ratio = totalNet !== 0 ? (myShareVal / totalNet) : 0;
             const p2Ratio = totalNet !== 0 ? (p2ShareVal / totalNet) : 0;
-            const uniqueDates = [...new Set(list.map(d => d.date))];
+            const uniqueDates = [...new Set([
+              ...cashSum.repairedDevs.map(d => d.date),
+              ...cashSum.collectionsItems.map(c => c.payment.date)
+            ])];
             if (uniqueDates.length === 0) {
               showToast('لا توجد أجهزة مسجلة في هذه الفترة لاعتماد ربحها', 'error');
               return;
@@ -9019,8 +9194,57 @@
         if (paidBtn) paidBtn.addEventListener('click', () => setCustomerPayStatusUI('paid'));
         if (unpaidBtn) unpaidBtn.addEventListener('click', () => setCustomerPayStatusUI('unpaid'));
         if (partialBtn) partialBtn.addEventListener('click', () => setCustomerPayStatusUI('partial'));
-        if (paidAmtInput) paidAmtInput.addEventListener('input', updateCustomerPartialRemainingPreview);
+        if (paidAmtInput) {
+          paidAmtInput.addEventListener('input', () => {
+            updateCustomerPartialRemainingPreview();
+            updateNetProfitPreview();
+          });
+        }
         if (repairPriceInput) repairPriceInput.addEventListener('input', updateCustomerPartialRemainingPreview);
+
+        const collectModal = document.getElementById('collectCustomerPaymentModal');
+        const closeCollectBtn = document.getElementById('closeCollectCustomerModalBtn');
+        const cancelCollectBtn = document.getElementById('cancelCollectCustomerModalBtn');
+        const collectForm = document.getElementById('collectCustomerPaymentForm');
+        const closeCollectModal = () => { if (collectModal) collectModal.classList.add('hidden'); };
+        if (closeCollectBtn) closeCollectBtn.addEventListener('click', closeCollectModal);
+        if (cancelCollectBtn) cancelCollectBtn.addEventListener('click', closeCollectModal);
+        if (collectForm) {
+          collectForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const devId = document.getElementById('collectCustomerDeviceId').value;
+            const amount = Number(document.getElementById('collectCustomerAmountInput').value) || 0;
+            const payDate = document.getElementById('collectCustomerDateInput').value || getTodayISO();
+            const dev = state.devices.find(d => d.id === devId);
+            if (!dev) { closeCollectModal(); return; }
+            const rem = getDeviceCustomerRemaining(dev);
+            if (amount <= 0) {
+              showToast('يرجى إدخال مبلغ صحيح أكبر من صفر', 'error');
+              return;
+            }
+            const appliedAmount = Math.min(amount, rem);
+            if (typeof dev.initialPaidAmount !== 'number' || isNaN(dev.initialPaidAmount)) {
+              dev.initialPaidAmount = getDeviceInitialPaidOnRepairDay(dev);
+            }
+            if (!Array.isArray(dev.customerPayments)) dev.customerPayments = [];
+            dev.customerPayments.push({
+              id: 'cpay_' + Date.now(),
+              amount: appliedAmount,
+              date: payDate
+            });
+            const newTotalPaid = getDeviceTotalPaidByCustomer(dev);
+            dev.customerPaidAmount = newTotalPaid;
+            dev.customerPayStatus = newTotalPaid >= (Number(dev.repairPrice) || 0) ? 'paid' : 'partial';
+            syncDailyShareForDate(dev.date);
+            syncDailyShareForDate(payDate);
+            saveState();
+            closeCollectModal();
+            playVipSound('cash');
+            launchVipConfetti();
+            renderAll();
+            showToast(`تم تحصيل ${formatCurrency(appliedAmount)} وإضافتها تلقائياً للربح الصافي ليوم ${payDate} ✓`);
+          });
+        }
 
         const toggleSetupBtn = document.getElementById('toggleAiKeySetupBtn');
         const setupCard = document.getElementById('aiKeySetupCard');
